@@ -6,6 +6,13 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Python type checking
+
+The reusable Python linter now uses ty as its default type checker, replacing
+Mypy. Remove `enable-mypy` from calls to `reusable-python-linter.yml`. Configure
+a ty pre-commit hook in your repository or set `enable-ty: false` in the calling
+job to skip type checking.
+
 ## [3.0.0]
 
 ### Python packaging

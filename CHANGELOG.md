@@ -10,6 +10,10 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- 🐍 Switch Python type checking from Mypy to ty
+
 ## [3.0.0] - 2026-11-27
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#300)._
