@@ -10,6 +10,10 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
+
 ## [3.0.0] - 2026-11-27
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#300)._
@@ -768,6 +772,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#557]: https://github.com/munich-quantum-toolkit/workflows/pull/557
 [#550]: https://github.com/munich-quantum-toolkit/workflows/pull/550
 [#548]: https://github.com/munich-quantum-toolkit/workflows/pull/548
 [#545]: https://github.com/munich-quantum-toolkit/workflows/pull/545

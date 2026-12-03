@@ -12,10 +12,6 @@ on:
     inputs:
       enable-ty:
         description: "Whether to enable Astral's ty for type checking"
-        default: false
-        type: boolean
-      enable-mypy:
-        description: "Whether to enable mypy for type checking"
         default: true
         type: boolean
       setup-z3:
@@ -167,11 +163,6 @@ jobs:
               }}
             }' > "$RUNNER_TEMP/stub-commit.json"
           gh api graphql --input "$RUNNER_TEMP/stub-commit.json"
-
-      # run mypy for static type checking
-      - name: Run mypy
-        if: ${{ inputs.enable-mypy }}
-        run: uvx prek run -a mypy
 
       # run ty for type checking
       - name: Run ty
