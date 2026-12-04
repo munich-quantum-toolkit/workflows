@@ -63,6 +63,37 @@ Runs C++ tests in the Visual Studio developer shell, using MSVC by default. To
 use `clang-cl` with Ninja, set `CC` and `CXX` to its executable in the CMake
 preset.
 
+### [`reusable-dev-version-bump.yml`](../.github/workflows/reusable-dev-version-bump.yml)
+
+Call this as the final job of a release. For example, MQT Bench and MQT Core
+would use the following job after PyPI publication. For a GitHub-only release,
+replace `publish-pypi` with `publish-github` in `needs`.
+
+```yaml
+bump-dev-version:
+  needs: publish-pypi
+  permissions:
+    contents: read
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-dev-version-bump.yml@<workflows-sha>
+  with:
+    version: ${{ inputs.version }}
+  secrets:
+    APP_ID: ${{ secrets.APP_ID }}
+    APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+```
+
+The workflow checks out the latest `main`. If its static Python project version
+still matches the release, uv increments the patch version and appends `.dev0`
+(for example, `1.8.0` becomes `1.8.1.dev0`). For MQT C++ projects it also
+updates the root CMake `project(VERSION ...)` and
+`set(PROJECT_VERSION_PRERELEASE "")` declarations. It then runs `uv lock` for
+repositories with a tracked lockfile.
+
+The GitHub App needs contents and pull requests write access. It creates a
+GitHub-signed commit and opens or updates the `bump-version-<version>` PR with
+the `dependencies` label. A retry after the version has changed on `main` skips
+the bump.
+
 ### [`reusable-docs.yml`](../.github/workflows/reusable-docs.yml)
 
 Builds documentation with `uvx nox --non-interactive -s docs`. The session must

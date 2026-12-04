@@ -1,0 +1,113 @@
+# Copyright (c) 2023 - 2026 Chair for Design Automation, TUM
+# Copyright (c) 2025 - 2026 Munich Quantum Software Company GmbH
+# All rights reserved.
+#
+# SPDX-License-Identifier: MIT
+#
+# Licensed under the MIT License
+
+name: 🔖 • Development version bump
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The stable version just released (X.Y.Z)
+        required: true
+        type: string
+    secrets:
+      APP_ID:
+        description: Client ID of the GitHub App used to create pull requests
+        required: true
+      APP_PRIVATE_KEY:
+        description: Private key of the GitHub App used to create pull requests
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    name: 🔖 Bump development version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: Bump the project version
+        id: bump
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+            echo "Expected a stable X.Y.Z release version." >&2
+            exit 1
+          fi
+          version=$(uv version --short)
+          if [[ "$version" != "$RELEASE_VERSION" ]]; then
+            echo "Skipping the bump for $RELEASE_VERSION because main is at $version."
+            exit 0
+          fi
+
+          next=$(uv version --short --bump patch --bump dev=0 --frozen)
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Update the CMake project version
+        if: steps.bump.outputs.version != '' && hashFiles('CMakeLists.txt') != ''
+        shell: python
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          DEV_VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("CMakeLists.txt")
+          source = path.read_text()
+          project_version = r"(?im)(^\s*project\s*\([^()]*?\sVERSION\s+)"
+          suffix = 'set(PROJECT_VERSION_PRERELEASE "")'
+          if not re.search(project_version, source) and "PROJECT_VERSION_PRERELEASE" not in source:
+              raise SystemExit(0)
+
+          release = re.escape(os.environ["RELEASE_VERSION"])
+          next_patch = os.environ["DEV_VERSION"].removesuffix(".dev0")
+          updated, count = re.subn(project_version + release + r"(?=[\s)])", rf"\g<1>{next_patch}", source)
+          if count != 1 or source.count(suffix) != 1:
+              raise SystemExit("Expected the released CMake project version and an empty PROJECT_VERSION_PRERELEASE.")
+          path.write_text(updated.replace(suffix, 'set(PROJECT_VERSION_PRERELEASE ".dev0")'))
+
+      - name: Update the lockfile
+        if: steps.bump.outputs.version != ''
+        run: |
+          if git ls-files --error-unmatch uv.lock >/dev/null 2>&1; then
+            uv lock
+          fi
+
+      - name: Create pull request token
+        id: app-token
+        if: steps.bump.outputs.version != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Create pull request
+        if: steps.bump.outputs.version != ''
+        uses: $/.github/actions/create-pull-request
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          base-branch: main
+          branch: bump-version-${{ steps.bump.outputs.version }}
+          commit-message: Bump version to `${{ steps.bump.outputs.version }}`
+          title: 🔖 Bump version to `${{ steps.bump.outputs.version }}`
+          body: Bump the project version to `${{ steps.bump.outputs.version }}`, following the release of `${{ inputs.version }}`.
+          label: dependencies

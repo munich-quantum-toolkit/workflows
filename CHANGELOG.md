@@ -10,6 +10,11 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Add a reusable workflow that opens a development version bump PR after
+  release ([**@denialhaag**])
+
 ### Changed
 
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
