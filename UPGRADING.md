@@ -6,6 +6,15 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Release validation
+
+Replace the inline `check-release` job in `cd.yml` with a call to
+`reusable-release-validation.yml`. Pass `${{ inputs.version }}` and grant
+`contents: read`. Keep the job's existing dependents and use
+`${{ inputs.version }}` in downstream jobs that need the version.
+
+See the [caller example](docs/usage.md#reusable-release-validationyml).
+
 ### Python type checking
 
 The reusable Python linter now uses ty as its default type checker, replacing

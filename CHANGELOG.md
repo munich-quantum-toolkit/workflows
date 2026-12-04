@@ -10,6 +10,11 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Add a reusable workflow to validate the release branch and requested
+  project version ([**@denialhaag**])
+
 ### Changed
 
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
