@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- 🚀 Publish GitHub releases through a manually dispatched workflow
+  ([**@denialhaag**])
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
