@@ -10,6 +10,11 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- ✨ Add a reusable workflow to validate the release branch and requested
+  project version ([#559]) ([**@denialhaag**])
+
 ### Changed
 
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
@@ -772,6 +777,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#559]: https://github.com/munich-quantum-toolkit/workflows/pull/559
 [#557]: https://github.com/munich-quantum-toolkit/workflows/pull/557
 [#550]: https://github.com/munich-quantum-toolkit/workflows/pull/550
 [#548]: https://github.com/munich-quantum-toolkit/workflows/pull/548
