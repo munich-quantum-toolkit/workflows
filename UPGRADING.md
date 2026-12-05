@@ -13,6 +13,16 @@ Mypy. Remove `enable-mypy` from calls to `reusable-python-linter.yml`. Configure
 a ty pre-commit hook in your repository or set `enable-ty: false` in the calling
 job to skip type checking.
 
+### Post-release development version bumps
+
+To automate the next patch development version, call
+`reusable-dev-version-bump.yml` as the final job of `cd.yml`. Make it depend on
+the final publication job and pass `${{ inputs.version }}`. Grant the calling
+job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
+with write access to contents and pull requests.
+
+See the [caller example](docs/usage.md#reusable-dev-version-bumpyml).
+
 ## [3.0.0]
 
 ### Python packaging
