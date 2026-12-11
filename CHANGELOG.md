@@ -13,7 +13,8 @@ releases may include breaking changes.
 ### Changed
 
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
-  can use dependencies installed by `before-build` with the uv frontend.
+  can use dependencies installed by `before-build` with the uv frontend
+  ([#566]).
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
@@ -774,6 +775,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#566]: https://github.com/munich-quantum-toolkit/workflows/pull/566
 [#557]: https://github.com/munich-quantum-toolkit/workflows/pull/557
 [#550]: https://github.com/munich-quantum-toolkit/workflows/pull/550
 [#548]: https://github.com/munich-quantum-toolkit/workflows/pull/548
