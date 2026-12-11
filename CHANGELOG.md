@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
+  can use dependencies installed by `before-build` with the uv frontend.
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
