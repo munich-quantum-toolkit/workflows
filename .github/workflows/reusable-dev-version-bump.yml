@@ -61,28 +61,34 @@ jobs:
 
       - name: Update the CMake project version
         if: steps.bump.outputs.version != '' && hashFiles('CMakeLists.txt') != ''
-        shell: python
         env:
           RELEASE_VERSION: ${{ inputs.version }}
           DEV_VERSION: ${{ steps.bump.outputs.version }}
         run: |
-          import os
-          import re
-          from pathlib import Path
+          project='/^[[:blank:]]*project[[:blank:]]*\(/I {
+            :more
+            /\)/! { N; b more }
+          '
+          version='([[:space:]]VERSION[[:space:]]+)([^[:space:])]+)'
+          suffix='^([[:blank:]]*set\(PROJECT_VERSION_PRERELEASE[[:blank:]]+)"([^"]*)"([[:blank:]]*\))'
 
-          path = Path("CMakeLists.txt")
-          source = path.read_text()
-          project_version = r"(?im)(^\s*project\s*\([^()]*?\sVERSION\s+)"
-          suffix = 'set(PROJECT_VERSION_PRERELEASE "")'
-          if not re.search(project_version, source) and "PROJECT_VERSION_PRERELEASE" not in source:
-              raise SystemExit(0)
+          # Extract every declaration. Duplicate values appear on separate lines.
+          current=$(sed -En "$project
+            s/.*$version.*/\2/Ip
+          }" CMakeLists.txt)
+          prerelease=$(sed -En "s/$suffix.*/\"\2\"/p" CMakeLists.txt)
+          if [[ -z "$current" ]] && ! grep -q PROJECT_VERSION_PRERELEASE CMakeLists.txt; then
+            exit 0
+          fi
+          if [[ "$current" != "$RELEASE_VERSION" || "$prerelease" != '""' ]]; then
+            echo "Expected the released CMake project version and an empty PROJECT_VERSION_PRERELEASE." >&2
+            exit 1
+          fi
 
-          release = re.escape(os.environ["RELEASE_VERSION"])
-          next_patch = os.environ["DEV_VERSION"].removesuffix(".dev0")
-          updated, count = re.subn(project_version + release + r"(?=[\s)])", rf"\g<1>{next_patch}", source)
-          if count != 1 or source.count(suffix) != 1:
-              raise SystemExit("Expected the released CMake project version and an empty PROJECT_VERSION_PRERELEASE.")
-          path.write_text(updated.replace(suffix, 'set(PROJECT_VERSION_PRERELEASE ".dev0")'))
+          sed -Ei "$project
+            s/$version/\1${DEV_VERSION%.dev0}/I
+          }
+          s/$suffix/\1\".dev0\"\3/" CMakeLists.txt
 
       - name: Create pull request token
         id: app-token
