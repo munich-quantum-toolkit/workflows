@@ -97,12 +97,12 @@ jobs:
 
       - name: Set up MLIR
         if: ${{ inputs.setup-mlir }}
-        uses: munich-quantum-software/setup-mlir@1f96f72c996c013f34264af39c131d2bf9487d19 # v1.6.0
+        uses: munich-quantum-software/setup-mlir@6c60578ff24555576418be27ec685c2a2da4c995 # v1.6.1
         with:
           llvm-version: ${{ inputs.llvm-version }}
 
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: 3.13
           activate-environment: true
