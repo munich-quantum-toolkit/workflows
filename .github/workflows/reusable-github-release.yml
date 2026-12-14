@@ -55,14 +55,13 @@ jobs:
     runs-on: ubuntu-slim
     env:
       APP_CONFIGURED: ${{ secrets.APP_ID != '' && secrets.APP_PRIVATE_KEY != '' }}
+      ASSET_ARTIFACT_PATTERN: ${{ inputs.asset-artifact-pattern }}
+      GENERATE_CHECKSUMS: ${{ inputs.generate-checksums }}
       RELEASE_TAG: v${{ inputs.version }}
     steps:
-      - name: Check release
+      - name: Check inputs
         id: existing
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          ASSET_ARTIFACT_PATTERN: ${{ inputs.asset-artifact-pattern }}
-          GENERATE_CHECKSUMS: ${{ inputs.generate-checksums }}
         with:
           script: |
             const tag = process.env.RELEASE_TAG;
@@ -172,8 +171,6 @@ jobs:
 
       - name: Prepare release assets
         if: steps.existing.outputs.result != 'true' && inputs.asset-artifact-pattern != ''
-        env:
-          GENERATE_CHECKSUMS: ${{ inputs.generate-checksums }}
         run: |
           shopt -s nullglob dotglob
           mkdir -p release-assets dist
