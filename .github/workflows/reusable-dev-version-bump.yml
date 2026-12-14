@@ -56,6 +56,7 @@ jobs:
           fi
 
           next=$(uv version --short --bump patch --bump dev=0 --frozen)
+          uv lock
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
       - name: Update the CMake project version
@@ -82,13 +83,6 @@ jobs:
           if count != 1 or source.count(suffix) != 1:
               raise SystemExit("Expected the released CMake project version and an empty PROJECT_VERSION_PRERELEASE.")
           path.write_text(updated.replace(suffix, 'set(PROJECT_VERSION_PRERELEASE ".dev0")'))
-
-      - name: Update the lockfile
-        if: steps.bump.outputs.version != ''
-        run: |
-          if git ls-files --error-unmatch uv.lock >/dev/null 2>&1; then
-            uv lock
-          fi
 
       - name: Create pull request token
         id: app-token
