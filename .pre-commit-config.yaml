@@ -2,11 +2,13 @@
 #
 #     uvx prek run -a
 #
-# To install pre-commit hooks that run every time you commit:
+# To install or update prek and set up hooks that run every time you commit:
 #
-#     uv tool install prek
+#     uv tool install --upgrade prek
 #     prek install
 #
+
+minimum_prek_version: "0.6.0"
 
 ci:
   autoupdate_commit_msg: "⬆️🪝 update pre-commit hooks"
@@ -22,12 +24,14 @@ repos:
         priority: 0
       - id: end-of-file-fixer
         priority: 1
+        stage_fixed: true
       - id: trailing-whitespace
         priority: 2
+        stage_fixed: true
 
   ## Check JSON schemata
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-github-actions
         priority: 0
@@ -46,7 +50,7 @@ repos:
 
   ## Check for typos
   - repo: https://github.com/adhtruong/mirrors-typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
         priority: 3
@@ -60,7 +64,7 @@ repos:
 
   ## Format configuration files with prettier
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.10.1
+    rev: v3.10.2
     hooks:
       - id: prettier
         types_or: [yaml, html, css, scss, javascript, json, json5]
@@ -68,7 +72,7 @@ repos:
 
   ## Format Markdown files with rumdl
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: v0.3.5
+    rev: v0.3.11
     hooks:
       - id: rumdl
         args: [--fix]
@@ -78,7 +82,7 @@ repos:
 
   ## Check workflows with zizmor
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.0
+    rev: v1.33.1
     hooks:
       - id: zizmor
         args:

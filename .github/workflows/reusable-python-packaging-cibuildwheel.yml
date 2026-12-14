@@ -95,13 +95,13 @@ jobs:
 
       - name: Set up MLIR
         if: ${{ inputs.setup-mlir && runner.os != 'Linux' }}
-        uses: munich-quantum-software/setup-mlir@1f96f72c996c013f34264af39c131d2bf9487d19 # v1.6.0
+        uses: munich-quantum-software/setup-mlir@6c60578ff24555576418be27ec685c2a2da4c995 # v1.6.1
         with:
           llvm-version: ${{ inputs.llvm-version }}
           assertions: ${{ inputs.mlir-assertions }}
 
       - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: ${{ runner.os != 'Linux' }}
           # Only the Python tests save the shared uv cache key.
@@ -120,7 +120,7 @@ jobs:
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
       # run cibuildwheel to build wheels for the specified Python version
-      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
 
       # Linux wheels are built in containers with their own sccache instance
       - name: Verify sccache use
