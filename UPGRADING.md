@@ -21,8 +21,6 @@ the final publication job and pass `${{ inputs.version }}`. Grant the calling
 job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
 with write access to contents and pull requests.
 
-See the [caller example](docs/usage.md#reusable-dev-version-bumpyml).
-
 ## [3.0.0]
 
 ### Python packaging
