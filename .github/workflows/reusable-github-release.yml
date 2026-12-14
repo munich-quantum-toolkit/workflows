@@ -29,6 +29,14 @@ on:
         description: "Whether to also link to UPGRADING.md when a changelog is available"
         default: false
         type: boolean
+      asset-artifact-pattern:
+        description: "Pattern selecting artifacts from this run to attach to the release"
+        default: ""
+        type: string
+      generate-checksums:
+        description: "Whether to add a SHA256SUMS file for the selected release assets"
+        default: false
+        type: boolean
     secrets:
       APP_ID:
         description: Client ID of the GitHub App used to publish releases
@@ -52,11 +60,17 @@ jobs:
       - name: Check release
         id: existing
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ASSET_ARTIFACT_PATTERN: ${{ inputs.asset-artifact-pattern }}
+          GENERATE_CHECKSUMS: ${{ inputs.generate-checksums }}
         with:
           script: |
             const tag = process.env.RELEASE_TAG;
             if (!/^v[0-9]+[.][0-9]+[.][0-9]+$/.test(tag)) {
               throw new Error('version must be a stable X.Y.Z release.');
+            }
+            if (process.env.GENERATE_CHECKSUMS === 'true' && !process.env.ASSET_ARTIFACT_PATTERN) {
+              throw new Error('generate-checksums requires asset-artifact-pattern.');
             }
             const ref = `refs/tags/${tag}`;
             const { data: refs } = await github.rest.git.listMatchingRefs({
@@ -151,17 +165,41 @@ jobs:
             ].filter(Boolean).join('\n\n');
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.existing.outputs.result != 'true'
+        if: steps.existing.outputs.result != 'true' && inputs.asset-artifact-pattern != ''
         with:
-          pattern: cpp-archives-*
-          path: dist
-          merge-multiple: true
+          pattern: ${{ inputs.asset-artifact-pattern }}
+          path: release-assets
 
-      - name: Generate checksums
-        if: steps.existing.outputs.result != 'true'
+      - name: Prepare release assets
+        if: steps.existing.outputs.result != 'true' && inputs.asset-artifact-pattern != ''
+        env:
+          GENERATE_CHECKSUMS: ${{ inputs.generate-checksums }}
         run: |
-          if compgen -G 'dist/*.tar.gz' > /dev/null; then
-            (cd dist && sha256sum -- *.tar.gz > SHA256SUMS)
+          shopt -s nullglob dotglob
+          mkdir -p release-assets dist
+          find release-assets ! -type d -print0 > release-asset-paths
+          while IFS= read -r -d '' asset; do
+            if [[ ! -f "$asset" || -L "$asset" ]]; then
+              echo "Expected a regular release asset: $asset" >&2
+              exit 1
+            fi
+            if [[ -e "dist/${asset##*/}" ]]; then
+              echo "Duplicate release asset: ${asset##*/}" >&2
+              exit 1
+            fi
+            cp -- "$asset" dist/
+          done < release-asset-paths
+          assets=(dist/*)
+          if [[ ${#assets[@]} -eq 0 ]]; then
+            echo 'No files found in the selected release artifacts.' >&2
+            exit 1
+          fi
+          if [[ "$GENERATE_CHECKSUMS" == 'true' ]]; then
+            if [[ -e dist/SHA256SUMS ]]; then
+              echo 'A selected release artifact already provides SHA256SUMS.' >&2
+              exit 1
+            fi
+            (cd dist && sha256sum -- * > SHA256SUMS)
           fi
 
       - name: Create release token
@@ -185,12 +223,7 @@ jobs:
           retries: 3
           script: |
             const fs = require('node:fs');
-            const files = (fs.existsSync('dist') ? fs.readdirSync('dist') : []).filter(name =>
-              name.endsWith('.tar.gz') || name === 'SHA256SUMS'
-            );
-            if (files.length && (!files.includes('SHA256SUMS') || !files.some(name => name.endsWith('.tar.gz')))) {
-              throw new Error('Archive assets require .tar.gz files and SHA256SUMS.');
-            }
+            const files = fs.existsSync('dist') ? fs.readdirSync('dist') : [];
             const parameters = {
               ...context.repo,
               tag_name: process.env.RELEASE_TAG,
@@ -213,7 +246,7 @@ jobs:
                 release_id: release.id,
                 name,
                 data: fs.readFileSync(`dist/${name}`),
-                headers: { 'content-type': name.endsWith('.tar.gz') ? 'application/gzip' : 'text/plain' },
+                headers: { 'content-type': 'application/octet-stream' },
               });
             }
             await github.rest.repos.updateRelease({ ...context.repo, release_id: release.id, draft: false });

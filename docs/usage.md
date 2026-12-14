@@ -79,11 +79,16 @@ also updates `stable`. See the [direct upload guide].
 
 Publishes a GitHub release with links to the project's changelog and optional
 upgrade guide, or with GitHub's full generated release notes. New-contributor
-notes are included when available. It attaches any `cpp-archives-*` artifacts
-with checksums. Publishing creates the version tag at the caller's commit and
-fails if that tag already exists. Pass `previous-version` (for example, `3.2.0`)
-to set the starting point for both the release notes and the comparison link
-when releasing from a maintenance branch.
+notes are included when available. Publishing creates the version tag at the
+caller's commit and fails if that tag already exists. Pass `previous-version`
+(for example, `3.2.0`) to set the starting point for both the release notes and
+the comparison link when releasing from a maintenance branch.
+
+To attach release assets, pass `asset-artifact-pattern` to select artifacts
+uploaded earlier in the same workflow run. Use unique filenames across the
+selected artifacts because release assets share one directory. Set
+`generate-checksums: true` to include a `SHA256SUMS` file. The workflow uploads
+the assets to the draft before publishing.
 
 Publication uses the calling repository's `GITHUB_TOKEN` by default. To trigger
 tag or release workflows, pass a GitHub App's client ID as `APP_ID` and its
