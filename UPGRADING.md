@@ -6,6 +6,14 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### GitHub release assets
+
+When upgrading a caller that publishes C++ archives, set
+`asset-artifact-pattern: cpp-archives-*` and `generate-checksums: true` on its
+`reusable-github-release.yml` call. This keeps the archives and their
+`SHA256SUMS` file in the release. Releases without attachments can omit both
+inputs.
+
 ### Release validation
 
 Replace the inline `check-release` job in `cd.yml` with a call to
