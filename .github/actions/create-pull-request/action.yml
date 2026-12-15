@@ -1,0 +1,123 @@
+# Copyright (c) 2023 - 2026 Chair for Design Automation, TUM
+# Copyright (c) 2025 - 2026 Munich Quantum Software Company GmbH
+# All rights reserved.
+#
+# SPDX-License-Identifier: MIT
+#
+# Licensed under the MIT License
+
+name: Create pull request
+description: Commit working tree changes as the GitHub App and open or update a pull request.
+inputs:
+  token:
+    description: GitHub App token with contents and pull requests write permissions
+    required: true
+  base-branch:
+    description: Base branch checked out before making changes
+    required: true
+  branch:
+    description: Branch owned by the automation for this pull request
+    required: true
+  commit-message:
+    description: Commit headline
+    required: true
+  title:
+    description: Pull request title
+    required: true
+  body:
+    description: Pull request description
+    required: true
+  label:
+    description: Pull request label
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Create pull request
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        REPOSITORY: ${{ github.repository }}
+        RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        BASE_BRANCH: ${{ inputs.base-branch }}
+        BRANCH_NAME: ${{ inputs.branch }}
+        COMMIT_MESSAGE: ${{ inputs.commit-message }}
+        PR_TITLE: ${{ inputs.title }}
+        PR_BODY: ${{ inputs.body }}
+        PR_LABEL: ${{ inputs.label }}
+      run: |
+        set -euo pipefail
+
+        if [[ "$BRANCH_NAME" == "$BASE_BRANCH" ]]; then
+          echo "The pull request branch must differ from its base." >&2
+          exit 1
+        fi
+
+        # Nothing to do if the preceding step did not change anything.
+        git add --all
+        if git diff --cached --quiet; then
+          echo "No changes to commit."
+          exit 0
+        fi
+
+        # Build the commit on a temporary branch, so that an already open pull request
+        # keeps its current commit if anything below fails.
+        BASE_OID="$(git rev-parse HEAD)"
+        TEMPORARY_BRANCH="$BRANCH_NAME-$RUN_ID"
+        cleanup() {
+          gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$TEMPORARY_BRANCH" \
+            >/dev/null 2>&1 || true
+        }
+        gh api "repos/$REPOSITORY/git/refs" \
+          --field "ref=refs/heads/$TEMPORARY_BRANCH" \
+          --field "sha=$BASE_OID" >/dev/null
+        trap cleanup EXIT
+
+        # Commit through the GraphQL API so that GitHub signs the commit and attributes it
+        # to the app. `--no-renames` splits a rename into a deletion and an addition, so
+        # that the old path is removed rather than left behind.
+        ADDITIONS="$(git diff --cached --no-renames --name-only --diff-filter=ACM -z |
+          while IFS= read -r -d '' file; do
+            git show ":$file" | base64 | tr -d '\n' | jq -Rs --arg path "$file" '{path: $path, contents: .}'
+          done | jq --slurp '.')"
+        DELETIONS="$(git diff --cached --no-renames --name-only --diff-filter=D -z |
+          jq -Rs 'split("\u0000") | map(select(length > 0) | {path: .})')"
+
+        # A lockfile can exceed the runner's argument size limit. Feed the file changes
+        # to jq on stdin, including the base64 contents of each addition.
+        COMMIT_OID="$(printf '%s\n' "$ADDITIONS" "$DELETIONS" | jq --slurp \
+          --arg repository "$REPOSITORY" \
+          --arg branch "$TEMPORARY_BRANCH" \
+          --arg oid "$BASE_OID" \
+          --arg headline "$COMMIT_MESSAGE" \
+          '.[0] as $additions | .[1] as $deletions | {
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+            variables: {
+              input: {
+                branch: {repositoryNameWithOwner: $repository, branchName: $branch},
+                message: {headline: $headline},
+                expectedHeadOid: $oid,
+                fileChanges: {additions: $additions, deletions: $deletions}
+              }
+            }
+          }' | gh api graphql --input - \
+          --jq '.data.createCommitOnBranch.commit.oid')"
+
+        # Only now move the pull request branch onto the new commit.
+        gh api "repos/$REPOSITORY/git/refs" \
+          --field "ref=refs/heads/$BRANCH_NAME" \
+          --field "sha=$COMMIT_OID" >/dev/null 2>&1 ||
+          gh api --method PATCH "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" \
+            --field "sha=$COMMIT_OID" --field "force=true" >/dev/null
+
+        # Open a pull request unless one is already open for this branch.
+        OPEN_PR="$(gh pr list --repo "$REPOSITORY" --head "$BRANCH_NAME" --base "$BASE_BRANCH" --state open --json number --jq '.[].number')"
+        if [ -z "$OPEN_PR" ]; then
+          gh pr create \
+            --repo "$REPOSITORY" \
+            --title "$PR_TITLE" \
+            --body "$PR_BODY" \
+            --base "$BASE_BRANCH" \
+            --head "$BRANCH_NAME" \
+            --label "$PR_LABEL"
+        fi

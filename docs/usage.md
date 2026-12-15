@@ -63,6 +63,15 @@ Runs C++ tests in the Visual Studio developer shell, using MSVC by default. To
 use `clang-cl` with Ninja, set `CC` and `CXX` to its executable in the CMake
 preset.
 
+### [`reusable-dev-version-bump.yml`](../.github/workflows/reusable-dev-version-bump.yml)
+
+Call this after the final publication job with `version: ${{ inputs.version }}`
+and `contents: read`. If `main` is still at the released version, it opens a PR
+for the next patch development version (for example, `1.8.1.dev0` after
+`1.8.0`). It updates `pyproject.toml`, runs `uv lock`, and updates MQT CMake
+version declarations where present. Pass `APP_ID` and `APP_PRIVATE_KEY` for a
+GitHub App with write access to contents and pull requests.
+
 ### [`reusable-docs.yml`](../.github/workflows/reusable-docs.yml)
 
 Builds documentation with `uvx nox --non-interactive -s docs`. The session must

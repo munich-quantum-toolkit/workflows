@@ -12,14 +12,16 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Add a reusable workflow that opens a development version bump PR after
+  release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
   project version ([#559]) ([**@denialhaag**])
 
 ### Changed
 
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
-  can use dependencies installed by `before-build` with the uv frontend
-  ([#566]).
+  can use dependencies installed by `before-build` with the uv frontend ([#566])
+  ([**@burgholzer**])
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
@@ -781,6 +783,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 <!-- PR links (sorted by PR number in descending order) -->
 
 [#566]: https://github.com/munich-quantum-toolkit/workflows/pull/566
+[#560]: https://github.com/munich-quantum-toolkit/workflows/pull/560
 [#559]: https://github.com/munich-quantum-toolkit/workflows/pull/559
 [#557]: https://github.com/munich-quantum-toolkit/workflows/pull/557
 [#550]: https://github.com/munich-quantum-toolkit/workflows/pull/550
