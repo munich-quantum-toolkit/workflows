@@ -103,4 +103,20 @@ Windows. To choose which runners build wheels, pass their labels as a JSON array
 in `runners`. It uploads `cibw-sdist` and `cibw-wheels-<runner>`, with a `dev-`
 prefix on pull requests.
 
+### [`reusable-release-validation.yml`](../.github/workflows/reusable-release-validation.yml)
+
+Call this before packaging or release approval. It checks that the dispatch runs
+on `main` and that the requested stable `X.Y.Z` matches `uv version --short` at
+the dispatched commit. Keep `needs: check-release` on jobs gated by this check
+and use `${{ inputs.version }}` wherever the release version is needed.
+
+```yaml
+check-release:
+  permissions:
+    contents: read
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-release-validation.yml@<workflows-sha>
+  with:
+    version: ${{ inputs.version }}
+```
+
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html
