@@ -14,12 +14,27 @@ When upgrading a caller that publishes C++ archives, set
 `SHA256SUMS` file in the release. Releases without attachments can omit both
 inputs.
 
+### Release validation
+
+Replace the inline `check-release` job in `cd.yml` with a call to
+`reusable-release-validation.yml`. Pass `${{ inputs.version }}` and grant
+`contents: read`. Keep the job's existing dependents and use
+`${{ inputs.version }}` in downstream jobs that need the version.
+
 ### Python type checking
 
 The reusable Python linter now uses ty as its default type checker, replacing
 Mypy. Remove `enable-mypy` from calls to `reusable-python-linter.yml`. Configure
 a ty pre-commit hook in your repository or set `enable-ty: false` in the calling
 job to skip type checking.
+
+### Post-release development version bumps
+
+To automate the next patch development version, call
+`reusable-dev-version-bump.yml` as the final job of `cd.yml`. Make it depend on
+the final publication job and pass `${{ inputs.version }}`. Grant the calling
+job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
+with write access to contents and pull requests.
 
 ## [3.0.0]
 

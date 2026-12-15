@@ -63,6 +63,15 @@ Runs C++ tests in the Visual Studio developer shell, using MSVC by default. To
 use `clang-cl` with Ninja, set `CC` and `CXX` to its executable in the CMake
 preset.
 
+### [`reusable-dev-version-bump.yml`](../.github/workflows/reusable-dev-version-bump.yml)
+
+Call this after the final publication job with `version: ${{ inputs.version }}`
+and `contents: read`. If `main` is still at the released version, it opens a PR
+for the next patch development version (for example, `1.8.1.dev0` after
+`1.8.0`). It updates `pyproject.toml`, runs `uv lock`, and updates MQT CMake
+version declarations where present. Pass `APP_ID` and `APP_PRIVATE_KEY` for a
+GitHub App with write access to contents and pull requests.
+
 ### [`reusable-docs.yml`](../.github/workflows/reusable-docs.yml)
 
 Builds documentation with `uvx nox --non-interactive -s docs`. The session must
@@ -107,5 +116,21 @@ Builds a source distribution alongside platform wheels for Linux, macOS, and
 Windows. To choose which runners build wheels, pass their labels as a JSON array
 in `runners`. It uploads `cibw-sdist` and `cibw-wheels-<runner>`, with a `dev-`
 prefix on pull requests.
+
+### [`reusable-release-validation.yml`](../.github/workflows/reusable-release-validation.yml)
+
+Call this before packaging or release approval. It checks that the dispatch runs
+on `main` and that the requested stable `X.Y.Z` matches `uv version --short` at
+the dispatched commit. Keep `needs: check-release` on jobs gated by this check
+and use `${{ inputs.version }}` wherever the release version is needed.
+
+```yaml
+check-release:
+  permissions:
+    contents: read
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-release-validation.yml@<workflows-sha>
+  with:
+    version: ${{ inputs.version }}
+```
 
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html
