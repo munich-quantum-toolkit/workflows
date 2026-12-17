@@ -33,7 +33,14 @@ on:
         description: JSON array of additional globs for documentation inputs
         type: string
         default: "[]"
+      additional-filters:
+        description: JSON object mapping filter names to arrays of path globs
+        type: string
+        default: "{}"
     outputs:
+      matched-additional-filters:
+        description: JSON array of matching filter names from additional-filters
+        value: ${{ jobs.change-detection.outputs.matched-additional-filters }}
       run-docs:
         description: Whether to build the documentation
         value: ${{ jobs.change-detection.outputs.run-docs }}
@@ -66,6 +73,7 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     outputs:
+      matched-additional-filters: ${{ steps.matches.outputs.names || '[]' }}
       run-cpp-tests: ${{ steps.paths.outputs.cpp-tests || true }}
       run-cpp-linter: ${{ steps.paths.outputs.cpp-linter || true }}
       run-python-tests: ${{ steps.paths.outputs.python-tests || true }}
@@ -73,6 +81,30 @@ jobs:
       run-cd: ${{ steps.paths.outputs.cd || github.event_name == 'pull_request' }}
       run-docs: ${{ steps.paths.outputs.docs || true }}
     steps:
+      - name: Prepare additional filters
+        id: additional
+        if: inputs.additional-filters != '{}'
+        shell: python3 {0}
+        env:
+          FILTERS: ${{ inputs.additional-filters }}
+        run: |
+          import json
+          import os
+
+          filters = json.loads(os.environ["FILTERS"])
+          if not isinstance(filters, dict):
+              raise ValueError("additional-filters must be a JSON object")
+
+          # Keep caller names separate from built-in filters and action outputs.
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("filters<<EOF", file=out)
+              for index, (name, globs) in enumerate(filters.items()):
+                  if not name or not isinstance(globs, list) or not all(isinstance(glob, str) for glob in globs):
+                      raise ValueError("Each additional filter needs a name and an array of globs")
+                  print(f"additional-{index}: {json.dumps(globs)}", file=out)
+              print("EOF", file=out)
+              print(f"names={json.dumps(list(filters))}", file=out)
+
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: paths
         # Above GitHub's PR file limit we run all checks, including packaging.
@@ -121,3 +153,23 @@ jobs:
             cd:
               - '.github/workflows/cd.yml'
               - ${{ inputs.additional-cd-files }}
+            ${{ steps.additional.outputs.filters }}
+
+      - name: Collect matching additional filters
+        id: matches
+        if: steps.additional.outputs.names != ''
+        shell: python3 {0}
+        env:
+          NAMES: ${{ steps.additional.outputs.names }}
+          CHANGES: ${{ steps.paths.outputs.changes }}
+        run: |
+          import json
+          import os
+
+          # When path detection is skipped, run all additional checks.
+          names = json.loads(os.environ["NAMES"])
+          if os.environ["CHANGES"]:
+              changes = set(json.loads(os.environ["CHANGES"]))
+              names = [name for i, name in enumerate(names) if f"additional-{i}" in changes]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"names={json.dumps(names)}", file=out)

@@ -2,6 +2,39 @@
 
 ## Reusable workflows
 
+### [`reusable-change-detection.yml`](../.github/workflows/reusable-change-detection.yml)
+
+Use `additional-filters` to select repository-specific jobs independently of the
+built-in checks. Pass a JSON object mapping names to arrays of globs relative to
+the repository root. A file matches a filter when at least one glob includes it
+and no glob starting with `!` excludes it.
+
+```yaml
+change-detection:
+  permissions:
+    pull-requests: read
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@<workflows-sha>
+  with:
+    additional-filters: |
+      {
+        "schemas": ["schemas/**", "!schemas/README.md"],
+        "examples": ["examples/**", "noxfile.py"]
+      }
+```
+
+The `matched-additional-filters` output is a JSON array containing only the
+names of matching additional filters. It is `[]` when no filters are configured
+or none match. Outside pull requests, or when the pull request file count is
+unknown, zero or at least 3,000, it contains all configured names. The existing
+`run-*` outputs are unchanged.
+
+Use the output in a job that depends on change detection.
+
+```yaml
+needs: change-detection
+if: contains(fromJSON(needs.change-detection.outputs.matched-additional-filters), 'schemas')
+```
+
 ### [`reusable-cpp-install-tests.yml`](../.github/workflows/reusable-cpp-install-tests.yml)
 
 Runs `cmake -P test/install.cmake` from the repository root. Provide a script
