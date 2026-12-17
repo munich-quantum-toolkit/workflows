@@ -6,12 +6,16 @@
 #
 # Licensed under the MIT License
 
-name: 🐍⚛️ Qiskit Upstream Tests
+name: 🐍⚛️ Upstream Tests
 on:
   workflow_call:
     inputs:
       runs-on:
         description: "The platform to run the tests on"
+        required: true
+        type: string
+      session:
+        description: The Nox session to run against the upstream dependency
         required: true
         type: string
       setup-z3:
@@ -32,15 +36,15 @@ on:
         type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-qiskit-upstream-tests-${{ inputs.runs-on }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-upstream-tests-${{ inputs.session }}-${{ inputs.runs-on }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  qiskit-upstream:
-    name: 🐍⚛️ ${{ inputs.runs-on }}
+  upstream-tests:
+    name: 🐍⚛️ ${{ inputs.session }} • ${{ inputs.runs-on }}
     runs-on: ${{ inputs.runs-on }}
     env:
       FORCE_COLOR: 3
@@ -86,6 +90,8 @@ jobs:
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
-      # Run the nox qiskit session
-      - name: Test against latest Qiskit
-        run: uvx nox -s qiskit --verbose
+      - name: Run upstream tests
+        shell: bash
+        env:
+          SESSION: ${{ inputs.session }}
+        run: uvx nox --sessions="$SESSION" --verbose

@@ -133,4 +133,25 @@ check-release:
     version: ${{ inputs.version }}
 ```
 
+### [`reusable-upstream-tests.yml`](../.github/workflows/reusable-upstream-tests.yml)
+
+Runs one Nox session on the requested runner. Define the session in your
+`noxfile.py` to install the upstream dependency and run the relevant tests. For
+example, the `qiskit` session can use `mqt.nox.qiskit` to test against Qiskit's
+main branch.
+
+```yaml
+qiskit-upstream-tests:
+  permissions:
+    contents: read
+  strategy:
+    fail-fast: false
+    matrix:
+      runs-on: [ubuntu-26.04, macos-26, windows-2025]
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-upstream-tests.yml@<workflows-sha>
+  with:
+    runs-on: ${{ matrix.runs-on }}
+    session: qiskit
+```
+
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html
