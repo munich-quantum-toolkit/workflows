@@ -6,7 +6,7 @@
 #
 # Licensed under the MIT License
 
-name: 🐍⚛️ Upstream Tests
+name: 🐍 • Upstream Tests
 on:
   workflow_call:
     inputs:
@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   upstream-tests:
-    name: 🐍⚛️ ${{ inputs.session }} • ${{ inputs.runs-on }}
+    name: 🐍 ${{ inputs.runs-on }} ${{ inputs.session }}
     runs-on: ${{ inputs.runs-on }}
     env:
       FORCE_COLOR: 3
