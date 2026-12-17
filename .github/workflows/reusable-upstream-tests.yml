@@ -15,7 +15,7 @@ on:
         required: true
         type: string
       session:
-        description: The Nox session to run against the upstream dependency
+        description: "The Nox session to run against the upstream dependency"
         required: true
         type: string
       setup-z3:
