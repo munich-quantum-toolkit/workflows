@@ -19,6 +19,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
+  runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
 - ✨ Support configurable release assets and optional checksums ([#571])
   ([**@denialhaag**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
@@ -784,6 +786,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#571]: https://github.com/munich-quantum-toolkit/workflows/pull/571
 [#566]: https://github.com/munich-quantum-toolkit/workflows/pull/566
 [#560]: https://github.com/munich-quantum-toolkit/workflows/pull/560
