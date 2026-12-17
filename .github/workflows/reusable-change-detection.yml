@@ -14,7 +14,7 @@ on:
   workflow_call:
     inputs:
       additional-test-files:
-        description: JSON array of additional inputs to the C++ and Python test suites
+        description: JSON array of additional globs to check for the C++ and Python test suites
         type: string
         default: "[]"
       additional-cpp-files:
@@ -38,9 +38,6 @@ on:
         type: string
         default: "{}"
     outputs:
-      matched-additional-filters:
-        description: JSON array of matching filter names from additional-filters
-        value: ${{ jobs.change-detection.outputs.matched-additional-filters }}
       run-docs:
         description: Whether to build the documentation
         value: ${{ jobs.change-detection.outputs.run-docs }}
@@ -59,6 +56,9 @@ on:
       run-cd:
         description: Whether to run the continuous deployment job
         value: ${{ jobs.change-detection.outputs.run-cd }}
+      matched-additional-filters:
+        description: JSON array of matching filter names from additional-filters
+        value: ${{ jobs.change-detection.outputs.matched-additional-filters }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}-change-detection
@@ -73,37 +73,75 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     outputs:
-      matched-additional-filters: ${{ steps.matches.outputs.names || '[]' }}
       run-cpp-tests: ${{ steps.paths.outputs.cpp-tests || true }}
       run-cpp-linter: ${{ steps.paths.outputs.cpp-linter || true }}
       run-python-tests: ${{ steps.paths.outputs.python-tests || true }}
       run-python-linter: ${{ steps.paths.outputs.python-linter || true }}
       run-cd: ${{ steps.paths.outputs.cd || github.event_name == 'pull_request' }}
       run-docs: ${{ steps.paths.outputs.docs || true }}
+      matched-additional-filters: ${{ steps.matches.outputs.names || steps.additional.outputs.names || '[]' }}
+    env:
+      BUILT_IN_FILTERS: |
+        docs:
+          - '{bindings,cmake,docs,include,python,src}/**'
+          - '{CMakeLists.txt,CMakePresets.json}'
+          - '{noxfile.py,pyproject.toml,uv.lock}'
+          - '{README*,LICENSE*}'
+          - '.gitmodules'
+          - '.readthedocs.{yml,yaml}'
+          - '.github/workflows/{ci,docs,docs-publish}.yml'
+          - ${{ inputs.additional-docs-files }}
+        cpp-tests:
+          - &cpp-checks
+            - '!test/python/**'
+            - '**/CMakePresets.json'
+            - '.github/workflows/ci.yml'
+            - ${{ inputs.additional-cpp-files }}
+          - '{cmake,include,mlir,src,test}/**'
+          - &test-inputs
+            - '**/CMakeLists.txt'
+            - '.github/codecov.yml'
+            - ${{ inputs.additional-test-files }}
+        cpp-linter:
+          - *cpp-checks
+          # CMake also configures native sources from .in templates.
+          - '{bindings,include,mlir,src,test}/**/*.{c,cc,cpp,cxx,cu,cuh,h,hh,hpp,hxx,inc,inl,ipp,tpp,def,td}?(.in)'
+          - '**/.clang-tidy'
+        python-tests:
+          - &python-checks
+            - '**/*.{py,pyi}'
+            - 'python/**'
+            - '**/{pyproject.toml,uv.lock}'
+            - '.github/workflows/ci.yml'
+            - ${{ inputs.additional-python-files }}
+          - '{bindings,cmake,include,src,test/python,tests}/**'
+          - *test-inputs
+        python-linter:
+          - *python-checks
+          - 'bindings/**'
+          - '**/.pre-commit-config.yaml'
+        cd:
+          - '.github/workflows/cd.yml'
+          - ${{ inputs.additional-cd-files }}
     steps:
       - name: Prepare additional filters
         id: additional
         if: inputs.additional-filters != '{}'
-        shell: python3 {0}
         env:
           FILTERS: ${{ inputs.additional-filters }}
+        # Use indices so caller names cannot collide with built-in filters or action outputs.
         run: |
-          import json
-          import os
-
-          filters = json.loads(os.environ["FILTERS"])
-          if not isinstance(filters, dict):
-              raise ValueError("additional-filters must be a JSON object")
-
-          # Keep caller names separate from built-in filters and action outputs.
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("filters<<EOF", file=out)
-              for index, (name, globs) in enumerate(filters.items()):
-                  if not name or not isinstance(globs, list) or not all(isinstance(glob, str) for glob in globs):
-                      raise ValueError("Each additional filter needs a name and an array of globs")
-                  print(f"additional-{index}: {json.dumps(globs)}", file=out)
-              print("EOF", file=out)
-              print(f"names={json.dumps(list(filters))}", file=out)
+          jq -nr '
+            env.FILTERS | fromjson |
+            if type != "object" then error("additional-filters must be a JSON object") end |
+            if has("") or any(.[]; type != "array" or any(.[]; type != "string")) then
+              error("Each additional filter needs a name and an array of globs")
+            end |
+            "names=\(keys_unsorted | @json)",
+            "filters<<EOF",
+            ([.[]] | to_entries[] | "additional-\(.key): \(.value | @json)"),
+            "EOF"
+          ' >> "$GITHUB_OUTPUT"
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: paths
@@ -112,64 +150,20 @@ jobs:
         with:
           predicate-quantifier: some-with-excludes
           filters: |
-            docs:
-              - '{bindings,cmake,docs,include,python,src}/**'
-              - '{CMakeLists.txt,CMakePresets.json}'
-              - '{noxfile.py,pyproject.toml,uv.lock}'
-              - '{README*,LICENSE*}'
-              - '.gitmodules'
-              - '.readthedocs.{yml,yaml}'
-              - '.github/workflows/{ci,docs,docs-publish}.yml'
-              - ${{ inputs.additional-docs-files }}
-            cpp-tests:
-              - &cpp-checks
-                - '!test/python/**'
-                - '**/CMakePresets.json'
-                - '.github/workflows/ci.yml'
-                - ${{ inputs.additional-cpp-files }}
-              - '{cmake,include,mlir,src,test}/**'
-              - &test-inputs
-                - '**/CMakeLists.txt'
-                - '.github/codecov.yml'
-                - ${{ inputs.additional-test-files }}
-            cpp-linter:
-              - *cpp-checks
-              # CMake also configures native sources from .in templates.
-              - '{bindings,include,mlir,src,test}/**/*.{c,cc,cpp,cxx,cu,cuh,h,hh,hpp,hxx,inc,inl,ipp,tpp,def,td}?(.in)'
-              - '**/.clang-tidy'
-            python-tests:
-              - &python-checks
-                - '**/*.{py,pyi}'
-                - 'python/**'
-                - '**/{pyproject.toml,uv.lock}'
-                - '.github/workflows/ci.yml'
-                - ${{ inputs.additional-python-files }}
-              - '{bindings,cmake,include,src,test/python,tests}/**'
-              - *test-inputs
-            python-linter:
-              - *python-checks
-              - 'bindings/**'
-              - '**/.pre-commit-config.yaml'
-            cd:
-              - '.github/workflows/cd.yml'
-              - ${{ inputs.additional-cd-files }}
+            ${{ env.BUILT_IN_FILTERS }}
             ${{ steps.additional.outputs.filters }}
 
+      # If detection was skipped, the job output falls back to all configured names.
       - name: Collect matching additional filters
         id: matches
-        if: steps.additional.outputs.names != ''
-        shell: python3 {0}
+        if: steps.additional.outputs.names != '' && steps.paths.outcome == 'success'
         env:
           NAMES: ${{ steps.additional.outputs.names }}
           CHANGES: ${{ steps.paths.outputs.changes }}
         run: |
-          import json
-          import os
-
-          # When path detection is skipped, run all additional checks.
-          names = json.loads(os.environ["NAMES"])
-          if os.environ["CHANGES"]:
-              changes = set(json.loads(os.environ["CHANGES"]))
-              names = [name for i, name in enumerate(names) if f"additional-{i}" in changes]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print(f"names={json.dumps(names)}", file=out)
+          jq -nr '
+            (env.CHANGES | fromjson) as $changes |
+            env.NAMES | fromjson | to_entries |
+            map(select("additional-\(.key)" | IN($changes[])) | .value) |
+            "names=\(@json)"
+          ' >> "$GITHUB_OUTPUT"
