@@ -9,6 +9,11 @@ built-in checks. Pass a JSON object mapping names to arrays of globs relative to
 the repository root. A file matches a filter when at least one glob includes it
 and no glob starting with `!` excludes it.
 
+Use ASCII letters, digits, dots, underscores and hyphens in filter names. Names
+must be unique ignoring case. The built-in filters (`docs`, `cpp-tests`,
+`cpp-linter`, `python-tests`, `python-linter`, `cd`), `changes`, `__proto__` and
+the `<name>_count` output of each filter are reserved.
+
 ```yaml
 change-detection:
   permissions:
