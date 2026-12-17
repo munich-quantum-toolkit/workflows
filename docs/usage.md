@@ -10,9 +10,7 @@ the repository root. A file matches a filter when at least one glob includes it
 and no glob starting with `!` excludes it.
 
 Use ASCII letters, digits, dots, underscores and hyphens in filter names. Names
-must be unique ignoring case. The built-in filters (`docs`, `cpp-tests`,
-`cpp-linter`, `python-tests`, `python-linter`, `cd`), `changes`, `__proto__` and
-the `<name>_count` output of each filter are reserved.
+must be unique ignoring case. The built-in filters are reserved.
 
 ```yaml
 change-detection:
@@ -29,9 +27,7 @@ change-detection:
 
 The `matched-additional-filters` output is a JSON array containing only the
 names of matching additional filters. It is `[]` when no filters are configured
-or none match. Outside pull requests, or when the pull request file count is
-unknown, zero or at least 3,000, it contains all configured names. The existing
-`run-*` outputs are unchanged.
+or none match.
 
 Use the output in a job that depends on change detection.
 
