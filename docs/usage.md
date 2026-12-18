@@ -4,13 +4,17 @@
 
 ### [`reusable-change-detection.yml`](../.github/workflows/reusable-change-detection.yml)
 
-Use `additional-filters` to select repository-specific jobs independently of the
-built-in checks. Pass a JSON object mapping names to arrays of globs relative to
-the repository root. A file matches a filter when at least one glob includes it
-and no glob starting with `!` excludes it.
+Use `extend-filters` to add globs to individual built-in filters (`docs`,
+`cpp-tests`, `cpp-linter`, `python-tests`, `python-linter` and `cd`) while
+keeping their defaults. Use `additional-filters` to select repository-specific
+jobs independently of the built-in checks.
 
-Use ASCII letters, digits, dots, underscores and hyphens in filter names. Names
-must be unique ignoring case. The built-in filters are reserved.
+Both inputs take a JSON object mapping filter names to arrays of globs relative
+to the repository root. A file matches a filter when at least one glob includes
+it and no glob starting with `!` excludes it.
+
+Use ASCII letters, digits, dots, underscores and hyphens in additional filter
+names. Names must be unique ignoring case. The built-in names are reserved.
 
 ```yaml
 change-detection:
@@ -18,6 +22,8 @@ change-detection:
     pull-requests: read
   uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-change-detection.yml@<workflows-sha>
   with:
+    extend-filters: |
+      {"python-tests": ["test/fixtures/**"]}
     additional-filters: |
       {
         "schemas": ["schemas/**", "!schemas/README.md"],

@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
-- ✨ Support named path filters for repository-specific CI jobs ([#572])
-  ([**@denialhaag**])
+- ✨ Allow callers to extend built-in path filters and define their own for
+  repository-specific CI jobs ([#572]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
   release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
