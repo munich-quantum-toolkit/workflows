@@ -42,6 +42,13 @@ the final publication job and pass `${{ inputs.version }}`. Grant the calling
 job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
 with write access to contents and pull requests.
 
+### Change detection
+
+You can now select repository-specific jobs with
+`reusable-change-detection.yml`. Pass `additional-filters` as a JSON object
+mapping filter names to arrays of path globs. Use `matched-additional-filters`
+to check which filters matched. Existing callers need no changes.
+
 ## [3.0.0]
 
 ### Python packaging
