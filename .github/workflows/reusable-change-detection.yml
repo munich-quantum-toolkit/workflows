@@ -159,6 +159,8 @@ jobs:
               - '**/.pre-commit-config.yaml'
             cd:
               - '.github/workflows/cd.yml'
+              - '.github/cpp-packaging.json'
+              - 'test/install.cmake'
               - ${{ inputs.additional-cd-files }}
             <<: ${{ steps.additional.outputs.filters || '{}' }}
 
