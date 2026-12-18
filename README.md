@@ -23,7 +23,7 @@ used in other repositories to automate various tasks such as:
 - Change detection for selective workflow execution.
 - C++ testing, installation checks, linting, and coverage reporting.
 - Python testing (including coverage reporting), linting, and packaging.
-- Upstream testing against Qiskit.
+- Upstream testing with Nox sessions.
 
 Overall, these enable modern CI/CD for
 

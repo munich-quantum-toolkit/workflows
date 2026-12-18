@@ -6,6 +6,12 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Upstream tests
+
+The upstream test workflow now runs a Nox session chosen by the caller. Replace
+`reusable-qiskit-upstream-tests.yml` with `reusable-upstream-tests.yml` and add
+`session: qiskit` under `with`.
+
 ### GitHub release assets
 
 When upgrading a caller that publishes C++ archives, set
