@@ -10,6 +10,8 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-21
+
 ### Fixed
 
 - 🐛 Keep the MSVC linker first on `PATH` when Nox builds dependencies for
@@ -762,7 +764,8 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.1
 [3.1.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.0
 [3.0.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.0.0
 [2.5.10]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v2.5.10
