@@ -16,10 +16,10 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#310)._
 
 ### Added
 
-- ✨ Add a reusable workflow that opens a development version bump PR after
-  release ([#560], [#582]) ([**@denialhaag**])
 - ✨ Allow callers to define path filters for repository-specific CI jobs
   ([#572], [#583]) ([**@denialhaag**])
+- ✨ Add a reusable workflow that opens a development version bump PR after
+  release ([#560], [#582]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
   project version ([#559]) ([**@denialhaag**])
 
@@ -27,28 +27,24 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#310)._
 
 - 🚀 Make `reusable-github-release.yml` fail if a draft release already exists
   for the requested tag ([#581]) ([**@denialhaag**])
-- ✨ Let callers choose which artifacts to attach to GitHub releases and whether
+- 🚀 Let callers choose which artifacts to attach to GitHub releases and whether
   to generate checksums ([#571], [#581]) ([**@denialhaag**])
-- 🐛 Pass each Nox session name as a single argument, even when it contains
-  spaces ([#584]) ([**@denialhaag**])
 - 📦 Fail artifact uploads when no files match `coverage-*.xml` in Python tests
   or `wheelhouse/*.whl` in cibuildwheel jobs ([#584]) ([**@denialhaag**])
-- 🐛 Align C++ linting and change detection for CUDA, included sources and
-  alternate C++ file extensions ([#583]) ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
   `extend-default-filters` ([#572]) ([**@denialhaag**])
-- 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
+- 🔧 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
   default CD filter ([#572]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
-- ⚡ Use MSVC and Ninja for upstream tests on Windows ([#567])
+- 🔧 Use MSVC and Ninja for upstream tests on Windows ([#567])
   ([**@burgholzer**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
   can use dependencies installed by `before-build` with the uv frontend ([#566])
   ([**@burgholzer**])
-- 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
+- 🔧 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
 ### Removed
 
@@ -57,6 +53,10 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#310)._
 
 ### Fixed
 
+- 🐛 Pass each Nox session name as a single argument, even when it contains
+  spaces ([#584]) ([**@denialhaag**])
+- 🐛 Align C++ linting and change detection for CUDA, included sources and
+  alternate C++ file extensions ([#583]) ([**@denialhaag**])
 - 🐛 Write shared compiler and uv caches on the calling repository's default
   branch, including branches other than `main` ([#585]) ([**@denialhaag**])
 
