@@ -29,6 +29,8 @@ releases may include breaking changes.
   `extend-default-filters` ([#572]) ([**@denialhaag**])
 - 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
   default CD filter ([#572]) ([**@denialhaag**])
+- 🔥 Replace the Qiskit-specific issue workflow with
+  `reusable-upstream-issue.yml` ([#586]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
 - ✨ Support configurable release assets and optional checksums ([#571])
@@ -37,6 +39,11 @@ releases may include breaking changes.
   can use dependencies installed by `before-build` with the uv frontend ([#566])
   ([**@burgholzer**])
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
+
+### Fixed
+
+- 🐛 Write shared compiler and uv caches on the calling repository's default
+  branch, including branches other than `main` ([#585]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
 
@@ -796,6 +803,8 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#586]: https://github.com/munich-quantum-toolkit/workflows/pull/586
+[#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
 [#583]: https://github.com/munich-quantum-toolkit/workflows/pull/583
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
