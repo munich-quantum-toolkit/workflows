@@ -33,8 +33,8 @@ releases may include breaking changes.
   `reusable-upstream-issue.yml` ([#586]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
-- 🛑 Reject existing draft releases for the requested tag ([#581])
-  ([**@denialhaag**])
+- 🚀 Make `reusable-github-release.yml` fail if a draft release already exists
+  for the requested tag ([#581]) ([**@denialhaag**])
 - ✨ Support configurable release assets and optional checksums ([#571], [#581])
   ([**@denialhaag**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds

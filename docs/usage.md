@@ -135,6 +135,10 @@ Release notes link to `CHANGELOG.md` and optionally `UPGRADING.md`
 (`has-upgrade-guide: true`). Set `has-changelog: false` to use GitHub's
 generated notes instead.
 
+The release notes and comparison start at GitHub's latest release by default.
+For example, if `1.9.0` is already out and you are releasing `1.8.2`, set
+`previous-version: 1.8.1` to compare against `v1.8.1`.
+
 To attach artifacts from this run, set `asset-artifact-pattern`. Use unique
 filenames that GitHub preserves and avoid `-`. Set `generate-checksums: true` to
 include `SHA256SUMS`.
@@ -143,10 +147,8 @@ Grant `contents: write`. To trigger tag or release workflows, pass `APP_ID` and
 `APP_PRIVATE_KEY` for a GitHub App with the same permission. Otherwise, the
 publisher uses `GITHUB_TOKEN`.
 
-For maintenance releases, pass `previous-version` to set the comparison base. If
-workflow files differ from the default branch,
-[GitHub may require workflow write access](https://docs.github.com/en/rest/releases/releases#create-a-release).
-Neither token has that permission.
+This workflow cannot tag commits that add or modify files in
+`.github/workflows/` relative to the default branch.
 
 ### [`reusable-python-packaging-build.yml`](../.github/workflows/reusable-python-packaging-build.yml)
 
