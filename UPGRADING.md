@@ -62,7 +62,10 @@ corresponding keys in the new JSON object.
 | `additional-docs-files`   | `docs`                           |
 
 If multiple old inputs map to the same key, combine their globs in one array.
-See the [usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+Duplicate keys and blank globs are rejected. See the
+[usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+
+Change detection now recognizes `.C`, `.H`, `.c++` and `.h++` files.
 
 ## [3.0.0]
 
