@@ -183,8 +183,7 @@ jobs:
 
       # runs the cpp-linter action using the generated compilation database and the specified clang version
       - name: Run cpp-linter
-        uses: cpp-linter/cpp-linter-action@c32c6e4d985df825782c47932a09537e8b3dce34 # v2.24.3
-        id: linter
+        uses: cpp-linter/cpp-linter-action@97a1ed58571970511a97a4de9201a5c62cdc63ce # v3.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
@@ -202,7 +201,4 @@ jobs:
           database: "build"
           extra-args: ${{ inputs.cpp-linter-extra-args }}
           files-changed-only: ${{ inputs.files-changed-only }}
-
-      - name: Fail if linter found errors
-        if: steps.linter.outputs.checks-failed > 0
-        run: echo "Linter found errors" && exit 1
+          lines-changed-only: false
