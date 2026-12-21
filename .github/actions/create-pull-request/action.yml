@@ -111,7 +111,9 @@ runs:
             --field "sha=$COMMIT_OID" --field "force=true" >/dev/null
 
         # Open a pull request unless one is already open for this branch.
-        OPEN_PR="$(gh pr list --repo "$REPOSITORY" --head "$BRANCH_NAME" --base "$BASE_BRANCH" --state open --json number --jq '.[].number')"
+        OPEN_PR="$(gh api --method GET "repos/$REPOSITORY/pulls" \
+          --raw-field "head=${REPOSITORY%%/*}:$BRANCH_NAME" \
+          --raw-field "base=$BASE_BRANCH" --raw-field state=open --jq '.[].number')"
         if [ -z "$OPEN_PR" ]; then
           gh pr create \
             --repo "$REPOSITORY" \
