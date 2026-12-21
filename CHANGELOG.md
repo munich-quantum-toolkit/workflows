@@ -15,7 +15,9 @@ releases may include breaking changes.
 - ✨ Allow callers to define path filters for repository-specific CI jobs
   ([#572]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
-  release ([#560]) ([**@denialhaag**])
+  release ([#560],
+  [#582](https://github.com/munich-quantum-toolkit/workflows/pull/582))
+  ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
   project version ([#559]) ([**@denialhaag**])
 
