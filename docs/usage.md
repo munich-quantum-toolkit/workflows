@@ -9,9 +9,9 @@ Use `extend-default-filters` to add globs to `docs`, `cpp-tests`, `cpp-linter`,
 `additional-filters` to select repository-specific jobs independently of the
 built-in checks.
 
-Both inputs take a JSON object mapping filter names to arrays of globs relative
-to the repository root. A file matches a filter when at least one glob includes
-it and no glob starting with `!` excludes it.
+Both inputs take a JSON object mapping unique filter names to arrays of nonempty
+globs relative to the repository root. A file matches a filter when at least one
+glob includes it and no glob starting with `!` excludes it.
 
 Use ASCII letters, digits, dots, underscores and hyphens in additional filter
 names. Names must be unique ignoring case. Built-in names, `changes`,

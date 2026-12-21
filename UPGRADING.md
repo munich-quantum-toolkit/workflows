@@ -57,7 +57,16 @@ corresponding keys in the new JSON object.
 | `additional-docs-files`   | `docs`                           |
 
 If multiple old inputs map to the same key, combine their globs in one array.
-See the [usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+Duplicate keys and blank globs are rejected. See the
+[usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+
+The default documentation filter now matches only `README.md` among root README
+and license files. To keep the previous behavior, include
+`{"docs":["README*","LICENSE*"]}` in `extend-default-filters`.
+
+The C++ linter now also checks CUDA sources and headers (`.cu` and `.cuh`) and
+included source files (`.inc`, `.inl`, `.ipp` and `.tpp`). Change detection also
+recognizes `.C`, `.H`, `.c++` and `.h++`.
 
 ## [3.0.0]
 
