@@ -21,6 +21,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
+  ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
   `extend-default-filters` ([#572]) ([**@denialhaag**])
 - 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
@@ -792,6 +794,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
 [#571]: https://github.com/munich-quantum-toolkit/workflows/pull/571
@@ -922,6 +925,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [Common Changelog]: https://common-changelog.org
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
 [GitHub Release Notes]: https://github.com/munich-quantum-toolkit/workflows/releases
+[cpp-linter/cpp-linter-action]: https://github.com/cpp-linter/cpp-linter-action
 [munich-quantum-software/setup-mlir]: https://github.com/munich-quantum-software/setup-mlir
 [pypa/cibuildwheel]: https://github.com/pypa/cibuildwheel
 [CMake presets]: https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html
