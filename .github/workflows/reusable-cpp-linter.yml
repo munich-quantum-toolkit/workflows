@@ -187,7 +187,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          # Keep source extensions in sync with the C++ lint filter.
           extensions: "c,C,cc,cpp,c++,cxx,cu,cuh,h,H,hh,hpp,h++,hxx,inc,inl,ipp,tpp"
           style: ""
           tidy-checks: ""

@@ -13,8 +13,7 @@ releases may include breaking changes.
 ### Added
 
 - ✨ Allow callers to define path filters for repository-specific CI jobs
-  ([#572], [#583](https://github.com/munich-quantum-toolkit/workflows/pull/583))
-  ([**@denialhaag**])
+  ([#572], [#583]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
   release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
@@ -25,9 +24,7 @@ releases may include breaking changes.
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - 🐛 Align C++ linting and change detection for CUDA, included sources and
-  alternate C++ file extensions
-  ([#583](https://github.com/munich-quantum-toolkit/workflows/pull/583))
-  ([**@denialhaag**])
+  alternate C++ file extensions ([#583]) ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
   `extend-default-filters` ([#572]) ([**@denialhaag**])
 - 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
@@ -799,6 +796,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#583]: https://github.com/munich-quantum-toolkit/workflows/pull/583
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
