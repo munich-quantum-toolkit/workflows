@@ -10,7 +10,12 @@ of changes, including minor and patch releases, please refer to the
 
 The upstream test workflow now runs a Nox session chosen by the caller. Replace
 `reusable-qiskit-upstream-tests.yml` with `reusable-upstream-tests.yml` and add
-`session: qiskit` under `with`.
+`session: qiskit` under `with`. Windows jobs now set up MSVC and use Ninja.
+
+The generic issue workflow now also handles Qiskit failures. Replace
+`reusable-qiskit-upstream-issue.yml` with `reusable-upstream-issue.yml` and add
+`name: Qiskit` and `upstream-repository: Qiskit/qiskit` under `with`. Keep the
+existing `tests-result` input and `issues: write` permission.
 
 ### GitHub releases
 
@@ -61,7 +66,10 @@ corresponding keys in the new JSON object.
 | `additional-docs-files`   | `docs`                           |
 
 If multiple old inputs map to the same key, combine their globs in one array.
-See the [usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+Duplicate keys and blank globs are rejected. See the
+[usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+
+Change detection now recognizes `.C`, `.H`, `.c++` and `.h++` files.
 
 ## [3.0.0]
 
