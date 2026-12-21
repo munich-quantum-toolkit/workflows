@@ -27,6 +27,8 @@ releases may include breaking changes.
   `extend-default-filters` ([#572]) ([**@denialhaag**])
 - 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
   default CD filter ([#572]) ([**@denialhaag**])
+- 🔥 Replace the Qiskit-specific issue workflow with
+  `reusable-upstream-issue.yml` ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
 - ✨ Support configurable release assets and optional checksums ([#571])

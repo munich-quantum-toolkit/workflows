@@ -10,7 +10,14 @@ of changes, including minor and patch releases, please refer to the
 
 The upstream test workflow now runs a Nox session chosen by the caller. Replace
 `reusable-qiskit-upstream-tests.yml` with `reusable-upstream-tests.yml` and add
-`session: qiskit` under `with`.
+`session: qiskit` under `with`. Windows jobs now set up MSVC and use Ninja. The
+check name changes from `🐍⚛️ <runner>` to `🐍 <runner> <session>`. Update
+branch protection if it requires individual upstream checks.
+
+The generic issue workflow also handles Qiskit failures. Replace
+`reusable-qiskit-upstream-issue.yml` with `reusable-upstream-issue.yml` and add
+`name: Qiskit` and `upstream-repository: Qiskit/qiskit` under `with`. Keep the
+existing `tests-result` input and `issues: write` permission.
 
 ### GitHub release assets
 

@@ -174,4 +174,18 @@ check-release:
     version: ${{ inputs.version }}
 ```
 
+### [`reusable-upstream-tests.yml`](../.github/workflows/reusable-upstream-tests.yml)
+
+Set `runs-on` and `session` to run a Nox session against an upstream dependency
+without collecting coverage. For example, use `session: qiskit` to run the
+project's Qiskit session.
+
+### [`reusable-upstream-issue.yml`](../.github/workflows/reusable-upstream-issue.yml)
+
+Pass the upstream job's result as `tests-result`, the project's display name as
+`name` and its GitHub repository as `upstream-repository`. Grant `issues: write`
+and use `if: failure()` so the job can run after a failed dependency. On `main`,
+the workflow opens an issue or comments on the existing one when `tests-result`
+is `failure`.
+
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html
