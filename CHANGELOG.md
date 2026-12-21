@@ -10,6 +10,11 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- 🐛 Keep the MSVC linker first on `PATH` when Nox builds native dependencies in
+  Python and upstream tests on Windows ([#588]) ([**@denialhaag**])
+
 ## [3.1.0] - 2026-12-21
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#310)._
@@ -819,6 +824,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#588]: https://github.com/munich-quantum-toolkit/workflows/pull/588
 [#586]: https://github.com/munich-quantum-toolkit/workflows/pull/586
 [#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
 [#584]: https://github.com/munich-quantum-toolkit/workflows/pull/584

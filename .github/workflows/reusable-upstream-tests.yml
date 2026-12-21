@@ -6,7 +6,7 @@
 #
 # Licensed under the MIT License
 
-name: 🐍 • Upstream Tests
+name: 🐍⚛️ • Upstream Tests
 on:
   workflow_call:
     inputs:
@@ -44,7 +44,7 @@ permissions:
 
 jobs:
   upstream-tests:
-    name: 🐍 ${{ inputs.runs-on }} ${{ inputs.session }}
+    name: 🐍⚛️ ${{ inputs.runs-on }} ${{ inputs.session }}
     runs-on: ${{ inputs.runs-on }}
     env:
       FORCE_COLOR: 3
@@ -91,7 +91,16 @@ jobs:
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
       - name: Run upstream tests
+        if: runner.os != 'Windows'
         shell: bash
         env:
           SESSION: ${{ inputs.session }}
         run: uvx nox --sessions="$SESSION" --verbose
+
+      # Git Bash puts its own link.exe ahead of the MSVC linker on PATH.
+      - name: Run upstream tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          SESSION: ${{ inputs.session }}
+        run: uvx nox "--sessions=$env:SESSION" --verbose

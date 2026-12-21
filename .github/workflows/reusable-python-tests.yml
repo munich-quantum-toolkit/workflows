@@ -156,10 +156,9 @@ jobs:
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
-      - name: 🐍 Test
+      - name: Validate Nox sessions
         shell: bash
         env:
-          RUNS_ON: ${{ inputs.runs-on }}
           SESSIONS: ${{ github.event.pull_request.draft && inputs.draft-sessions || inputs.sessions }}
         run: |
           jq -bn --raw-output0 '
@@ -169,11 +168,27 @@ jobs:
             then .[] else error("Expected a nonempty JSON array of Nox session names.") end
           ' > "$RUNNER_TEMP/nox-sessions"
 
+      - name: 🐍 Test
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          RUNS_ON: ${{ inputs.runs-on }}
+        run: |
           sessions=()
           while IFS= read -r -d '' session; do
             sessions+=("$session")
           done < "$RUNNER_TEMP/nox-sessions"
           uvx nox -s "${sessions[@]}" --verbose -- --cov --cov-report="xml:coverage-$RUNS_ON.xml" --cov-append
+
+      # Git Bash puts its own link.exe ahead of the MSVC linker on PATH.
+      - name: 🐍 Test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          RUNS_ON: ${{ inputs.runs-on }}
+        run: |
+          $sessions = (Get-Content -Raw "$env:RUNNER_TEMP/nox-sessions").TrimEnd("`0").Split("`0")
+          uvx nox -s @sessions --verbose -- --cov "--cov-report=xml:coverage-$env:RUNS_ON.xml" --cov-append
 
       # Editable project builds are keyed by commit and never reused by later runs.
       - name: Drop project builds from the uv cache
