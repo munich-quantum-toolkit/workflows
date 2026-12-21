@@ -21,8 +21,10 @@ releases may include breaking changes.
 
 ### Changed
 
-- 🐍 Preserve Nox session names containing spaces and fail jobs that produce no
-  Python coverage reports or platform wheels ([#584]) ([**@denialhaag**])
+- 🐛 Pass each Nox session name as a single argument, even when it contains
+  spaces ([#584]) ([**@denialhaag**])
+- 📦 Fail artifact uploads when no files match `coverage-*.xml` in Python tests
+  or `wheelhouse/*.whl` in cibuildwheel jobs ([#584]) ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
