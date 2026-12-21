@@ -21,6 +21,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- 🐍 Preserve Nox session names containing spaces and fail jobs that produce no
+  Python coverage reports or platform wheels ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with

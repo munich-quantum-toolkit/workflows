@@ -27,6 +27,13 @@ Replace the inline `check-release` job in `cd.yml` with a call to
 `contents: read`. Keep the job's existing dependents and use
 `${{ inputs.version }}` in downstream jobs that need the version.
 
+### Python tests and wheel builds
+
+Python test jobs now require a nonempty list of Nox sessions and at least one
+`coverage-*.xml` report. If a custom session runs pytest, forward the coverage
+arguments from `session.posargs`. Each cibuildwheel runner must produce a wheel.
+Remove runners without matching builds from `runners`.
+
 ### Python type checking
 
 The reusable Python linter now uses ty as its default type checker, replacing

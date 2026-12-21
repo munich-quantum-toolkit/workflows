@@ -153,23 +153,27 @@ jobs:
       - name: Set up sccache
         uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
-      - if: ${{ !github.event.pull_request.draft }}
-        name: 🐍 Test
-        # `bash` is required so that `$RUNS_ON` is expanded on Windows, too
-        shell: bash
+      - name: 🐍 Test
+        shell: python
         env:
           RUNS_ON: ${{ inputs.runs-on }}
-          SESSIONS: ${{ join(fromJSON(inputs.sessions), ' ') }}
-        run: uvx nox -s $SESSIONS --verbose -- --cov --cov-report=xml:coverage-$RUNS_ON.xml --cov-append
+          SESSIONS: ${{ github.event.pull_request.draft && inputs.draft-sessions || inputs.sessions }}
+        run: |
+          import json
+          import os
+          import subprocess
 
-      - if: ${{ github.event.pull_request.draft }}
-        name: 🐍 Test
-        # `bash` is required so that `$RUNS_ON` is expanded on Windows, too
-        shell: bash
-        env:
-          RUNS_ON: ${{ inputs.runs-on }}
-          SESSIONS: ${{ join(fromJSON(inputs.draft-sessions), ' ') }}
-        run: uvx nox -s $SESSIONS --verbose -- --cov --cov-report=xml:coverage-$RUNS_ON.xml --cov-append
+          sessions = json.loads(os.environ["SESSIONS"])
+          if not isinstance(sessions, list) or not sessions or not all(
+              isinstance(name, str) and name.strip() and not name.startswith("-") for name in sessions
+          ):
+              raise SystemExit("Expected a nonempty JSON array of Nox session names.")
+
+          report = f"coverage-{os.environ['RUNS_ON']}.xml"
+          subprocess.run(
+              ["uvx", "nox", "-s", *sessions, "--verbose", "--", "--cov", f"--cov-report=xml:{report}", "--cov-append"],
+              check=True,
+          )
 
       # Editable project builds are keyed by commit and never reused by later runs.
       - name: Drop project builds from the uv cache
@@ -182,7 +186,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ inputs.runs-on }}
-          path: coverage-*
+          path: coverage-*.xml
+          if-no-files-found: error
 
       - name: Verify sccache use
         if: ${{ inputs.use-sccache-gha }}
