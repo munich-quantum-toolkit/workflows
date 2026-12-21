@@ -102,7 +102,7 @@ jobs:
                   "{bindings,cmake,docs,include,python,src}/**",
                   "{CMakeLists.txt,CMakePresets.json}",
                   "{noxfile.py,pyproject.toml,uv.lock}",
-                  "{README*,LICENSE*}", ".gitmodules", ".readthedocs.{yml,yaml}",
+                  "README.md", ".gitmodules", ".readthedocs.{yml,yaml}",
                   ".github/workflows/{ci,docs,docs-publish}.yml",
               ],
               "cpp-tests": [*cpp, "{cmake,include,mlir,src,test}/**", *tests],
