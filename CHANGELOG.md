@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
-- ✨ Allow callers to extend built-in path filters and define their own for
-  repository-specific CI jobs ([#572]) ([**@denialhaag**])
+- ✨ Allow callers to define path filters for repository-specific CI jobs
+  ([#572]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
   release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
@@ -21,6 +21,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- ♻️ Replace the five `additional-*-files` change detection inputs with
+  `extend-default-filters` ([#572]) ([**@denialhaag**])
 - 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
   default CD filter ([#572]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that

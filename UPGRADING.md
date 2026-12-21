@@ -44,10 +44,20 @@ with write access to contents and pull requests.
 
 ### Change detection
 
-You can now select repository-specific jobs with
-`reusable-change-detection.yml`. Pass `additional-filters` as a JSON object
-mapping filter names to arrays of path globs. Use `matched-additional-filters`
-to check which filters matched. Existing callers need no changes.
+Replace the old `additional-*-files` inputs to `reusable-change-detection.yml`
+with `extend-default-filters`. Move each JSON array of globs to the
+corresponding keys in the new JSON object.
+
+| Previous input            | Keys in `extend-default-filters` |
+| ------------------------- | -------------------------------- |
+| `additional-test-files`   | `cpp-tests`, `python-tests`      |
+| `additional-cpp-files`    | `cpp-tests`, `cpp-linter`        |
+| `additional-python-files` | `python-tests`, `python-linter`  |
+| `additional-cd-files`     | `cd`                             |
+| `additional-docs-files`   | `docs`                           |
+
+If multiple old inputs map to the same key, combine their globs in one array.
+See the [usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
 
 ## [3.0.0]
 

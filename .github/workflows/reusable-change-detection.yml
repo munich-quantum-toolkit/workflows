@@ -13,27 +13,7 @@ name: ❓ • Change Detection
 on:
   workflow_call:
     inputs:
-      additional-test-files:
-        description: JSON array of additional globs to check for the C++ and Python test suites
-        type: string
-        default: "[]"
-      additional-cpp-files:
-        description: JSON array of additional globs to check for C++-related changes
-        type: string
-        default: "[]"
-      additional-python-files:
-        description: JSON array of additional globs to check for Python-related changes
-        type: string
-        default: "[]"
-      additional-cd-files:
-        description: JSON array of additional globs to check for CD-related changes
-        type: string
-        default: "[]"
-      additional-docs-files:
-        description: JSON array of additional globs for documentation inputs
-        type: string
-        default: "[]"
-      extend-filters:
+      extend-default-filters:
         description: JSON object mapping built-in filter names to additional path globs
         type: string
         default: "{}"
@@ -100,33 +80,22 @@ jobs:
 
           inputs = json.loads(os.environ["INPUTS"])
 
-          def read_input(name):
+          def filter_map(name):
               try:
-                  return json.loads(inputs[name])
+                  filters = json.loads(inputs[name])
               except json.JSONDecodeError as error:
                   raise SystemExit(f"Invalid JSON in {name}: {error}")
-
-          def is_glob_list(value):
-              return isinstance(value, list) and all(isinstance(glob, str) for glob in value)
-
-          def extra_files(group):
-              name = f"additional-{group}-files"
-              globs = read_input(name)
-              if not is_glob_list(globs):
-                  raise SystemExit(f"{name} must be an array of path globs")
-              return globs
-
-          def filter_map(name):
-              filters = read_input(name)
-              if not isinstance(filters, dict) or not all(is_glob_list(v) for v in filters.values()):
+              if not isinstance(filters, dict) or not all(
+                  isinstance(globs, list) and all(isinstance(glob, str) for glob in globs)
+                  for globs in filters.values()
+              ):
                   raise SystemExit(f"{name} must map filter names to arrays of path globs")
               return filters
 
-          tests = ["**/CMakeLists.txt", ".github/codecov.yml", *extra_files("test")]
-          cpp = ["!test/python/**", "**/CMakePresets.json", ".github/workflows/ci.yml", *extra_files("cpp")]
+          tests = ["**/CMakeLists.txt", ".github/codecov.yml"]
+          cpp = ["!test/python/**", "**/CMakePresets.json", ".github/workflows/ci.yml"]
           python = [
-              "**/*.{py,pyi}", "python/**", "**/{pyproject.toml,uv.lock}",
-              ".github/workflows/ci.yml", *extra_files("python"),
+              "**/*.{py,pyi}", "python/**", "**/{pyproject.toml,uv.lock}", ".github/workflows/ci.yml",
           ]
           filters = {
               "docs": [
@@ -135,7 +104,6 @@ jobs:
                   "{noxfile.py,pyproject.toml,uv.lock}",
                   "{README*,LICENSE*}", ".gitmodules", ".readthedocs.{yml,yaml}",
                   ".github/workflows/{ci,docs,docs-publish}.yml",
-                  *extra_files("docs"),
               ],
               "cpp-tests": [*cpp, "{cmake,include,mlir,src,test}/**", *tests],
               "cpp-linter": [
@@ -146,31 +114,28 @@ jobs:
               ],
               "python-tests": [*python, "{bindings,cmake,include,src,test/python,tests}/**", *tests],
               "python-linter": [*python, "bindings/**", "**/.pre-commit-config.yaml"],
-              "cd": [
-                  ".github/workflows/cd.yml", ".github/cpp-packaging.json", "test/install.cmake",
-                  *extra_files("cd"),
-              ],
+              "cd": [".github/workflows/cd.yml", ".github/cpp-packaging.json", "test/install.cmake"],
           }
 
-          for name, globs in filter_map("extend-filters").items():
+          for name, globs in filter_map("extend-default-filters").items():
               if name not in filters:
-                  raise SystemExit(f"Unknown built-in filter in extend-filters: {name!r}")
+                  raise SystemExit(f"Unknown built-in filter in extend-default-filters: {name!r}")
               filters[name].extend(globs)
 
-          # paths-filter publishes a boolean and a count for each filter.
           additional = filter_map("additional-filters")
-          reserved = {"changes", "__proto__"}
+          # paths-filter publishes a boolean and count for each rule, plus a shared changes output.
+          used_outputs = {"changes", "__proto__"}
           for name in (*filters, *additional):
               if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
                   raise SystemExit(f"Invalid filter name: {name!r}")
               key = name.lower()
               outputs = {key, f"{key}_count"}
-              if outputs & reserved:
-                  raise SystemExit(f"Conflicting filter name: {name}")
-              reserved.update(outputs)
+              if outputs & used_outputs:
+                  raise SystemExit(f"Conflicting filter name: {name!r}")
+              used_outputs.update(outputs)
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("names=" + json.dumps(list(additional), separators=(",", ":")), file=out)
+              print("names=" + json.dumps(list(additional)), file=out)
               print("filters=" + json.dumps(filters | additional), file=out)
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -185,15 +150,15 @@ jobs:
         id: matches
         if: steps.filters.outputs.names != '[]' && steps.paths.outcome == 'success'
         env:
-          NAMES: ${{ steps.filters.outputs.names }}
+          ADDITIONAL_NAMES: ${{ steps.filters.outputs.names }}
           CHANGES: ${{ steps.paths.outputs.changes }}
         shell: python
         run: |
           import json
           import os
 
-          names = json.loads(os.environ["NAMES"])
+          names = json.loads(os.environ["ADDITIONAL_NAMES"])
           changes = set(json.loads(os.environ["CHANGES"]))
           matches = [name for name in names if name in changes]
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("names=" + json.dumps(matches, separators=(",", ":")), file=out)
+              print("names=" + json.dumps(matches), file=out)
