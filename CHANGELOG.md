@@ -12,6 +12,8 @@ releases may include breaking changes.
 
 ### Added
 
+- ✨ Allow callers to define path filters for repository-specific CI jobs
+  ([#572]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
   release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
@@ -19,6 +21,10 @@ releases may include breaking changes.
 
 ### Changed
 
+- ♻️ Replace the five `additional-*-files` change detection inputs with
+  `extend-default-filters` ([#572]) ([**@denialhaag**])
+- 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
+  default CD filter ([#572]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
 - ✨ Support configurable release assets and optional checksums ([#571])
@@ -787,6 +793,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 <!-- PR links (sorted by PR number in descending order) -->
 
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
+[#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
 [#571]: https://github.com/munich-quantum-toolkit/workflows/pull/571
 [#566]: https://github.com/munich-quantum-toolkit/workflows/pull/566
 [#560]: https://github.com/munich-quantum-toolkit/workflows/pull/560

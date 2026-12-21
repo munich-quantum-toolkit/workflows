@@ -42,6 +42,23 @@ the final publication job and pass `${{ inputs.version }}`. Grant the calling
 job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
 with write access to contents and pull requests.
 
+### Change detection
+
+Replace the old `additional-*-files` inputs to `reusable-change-detection.yml`
+with `extend-default-filters`. Move each JSON array of globs to the
+corresponding keys in the new JSON object.
+
+| Previous input            | Keys in `extend-default-filters` |
+| ------------------------- | -------------------------------- |
+| `additional-test-files`   | `cpp-tests`, `python-tests`      |
+| `additional-cpp-files`    | `cpp-tests`, `cpp-linter`        |
+| `additional-python-files` | `python-tests`, `python-linter`  |
+| `additional-cd-files`     | `cd`                             |
+| `additional-docs-files`   | `docs`                           |
+
+If multiple old inputs map to the same key, combine their globs in one array.
+See the [usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+
 ## [3.0.0]
 
 ### Python packaging
