@@ -39,9 +39,7 @@ releases may include breaking changes.
 ### Fixed
 
 - 🐛 Write shared compiler and uv caches on the calling repository's default
-  branch, including branches other than `main`
-  ([#585](https://github.com/munich-quantum-toolkit/workflows/pull/585))
-  ([**@denialhaag**])
+  branch, including branches other than `main` ([#585]) ([**@denialhaag**])
 
 ## [3.0.0] - 2026-11-27
 
@@ -801,6 +799,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
