@@ -29,7 +29,8 @@ releases may include breaking changes.
   default CD filter ([#572]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
-- ✨ Support configurable release assets and optional checksums ([#571])
+- ✨ Support configurable release assets and optional checksums ([#571],
+  [#581](https://github.com/munich-quantum-toolkit/workflows/pull/581))
   ([**@denialhaag**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
   can use dependencies installed by `before-build` with the uv frontend ([#566])
