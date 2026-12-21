@@ -81,15 +81,23 @@ jobs:
           inputs = json.loads(os.environ["INPUTS"])
 
           def filter_map(name):
+              def unique_keys(pairs):
+                  filters = {}
+                  for key, value in pairs:
+                      if key in filters:
+                          raise SystemExit(f"Duplicate filter name in {name}: {key!r}")
+                      filters[key] = value
+                  return filters
+
               try:
-                  filters = json.loads(inputs[name])
+                  filters = json.loads(inputs[name], object_pairs_hook=unique_keys)
               except json.JSONDecodeError as error:
                   raise SystemExit(f"Invalid JSON in {name}: {error}")
               if not isinstance(filters, dict) or not all(
-                  isinstance(globs, list) and all(isinstance(glob, str) for glob in globs)
+                  isinstance(globs, list) and all(isinstance(glob, str) and glob.strip() for glob in globs)
                   for globs in filters.values()
               ):
-                  raise SystemExit(f"{name} must map filter names to arrays of path globs")
+                  raise SystemExit(f"{name} must map filter names to arrays of nonempty path globs")
               return filters
 
           tests = [
@@ -125,7 +133,7 @@ jobs:
               "cpp-linter": [
                   *cpp,
                   # CMake also configures native sources from .in templates.
-                  "{bindings,include,mlir,src,test}/**/*.{c,cc,cpp,cxx,cu,cuh,h,hh,hpp,hxx,inc,inl,ipp,tpp,def,td}?(.in)",
+                  "{bindings,include,mlir,src,test}/**/*.{c,C,cc,cpp,c++,cxx,cu,cuh,h,H,hh,hpp,h++,hxx,inc,inl,ipp,tpp,def,td}?(.in)",
                   "**/.clang-tidy",
               ],
               "python-tests": [

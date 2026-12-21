@@ -9,9 +9,9 @@ Use `extend-default-filters` to add globs to `docs`, `cpp-tests`, `cpp-linter`,
 `additional-filters` to select repository-specific jobs independently of the
 built-in checks.
 
-Both inputs take a JSON object mapping filter names to arrays of globs relative
-to the repository root. A file matches a filter when at least one glob includes
-it and no glob starting with `!` excludes it.
+Both inputs take a JSON object mapping unique filter names to arrays of nonempty
+globs relative to the repository root. A file matches a filter when at least one
+glob includes it and no glob starting with `!` excludes it.
 
 Use ASCII letters, digits, dots, underscores and hyphens in additional filter
 names. Names must be unique ignoring case. Built-in names, `changes`,
@@ -173,5 +173,18 @@ check-release:
   with:
     version: ${{ inputs.version }}
 ```
+
+### [`reusable-upstream-tests.yml`](../.github/workflows/reusable-upstream-tests.yml)
+
+Set `runs-on` and `session` to run a Nox session against an upstream dependency.
+For example, use `session: qiskit` to run the project's Qiskit session.
+
+### [`reusable-upstream-issue.yml`](../.github/workflows/reusable-upstream-issue.yml)
+
+Pass the upstream job's result as `tests-result`, the project's display name as
+`name` and its GitHub repository as `upstream-repository`. Grant `issues: write`
+and use `if: failure()` so the job can run after a failed dependency. On `main`,
+the workflow opens an issue or comments on the existing one when `tests-result`
+is `failure`.
 
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html
