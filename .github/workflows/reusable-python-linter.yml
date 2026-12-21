@@ -66,7 +66,10 @@ jobs:
       SCCACHE_IDLE_TIMEOUT: 0
       # Cache availability must not prevent the compiler from running.
       SCCACHE_SKIP_CACHE_CHECK: "true"
-      SCCACHE_GHA_RW_MODE: ${{ github.ref == 'refs/heads/main' && 'READ_WRITE' || 'READ_ONLY' }}
+      SCCACHE_GHA_RW_MODE: >-
+        ${{ contains(fromJSON('["push", "workflow_dispatch", "schedule"]'), github.event_name) &&
+            github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+            'READ_WRITE' || 'READ_ONLY' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

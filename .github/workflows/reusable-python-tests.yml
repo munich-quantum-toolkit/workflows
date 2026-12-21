@@ -75,7 +75,10 @@ jobs:
       SCCACHE_IDLE_TIMEOUT: 0
       # Cache availability must not prevent the compiler from running.
       SCCACHE_SKIP_CACHE_CHECK: "true"
-      SCCACHE_GHA_RW_MODE: ${{ github.ref == 'refs/heads/main' && 'READ_WRITE' || 'READ_ONLY' }}
+      SCCACHE_GHA_RW_MODE: >-
+        ${{ contains(fromJSON('["push", "workflow_dispatch", "schedule"]'), github.event_name) &&
+            github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+            'READ_WRITE' || 'READ_ONLY' }}
     steps:
       # free up space on the runners
       # the nox environments can get quite large, especially if torch is installed
@@ -147,7 +150,7 @@ jobs:
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+          save-cache: ${{ env.SCCACHE_GHA_RW_MODE == 'READ_WRITE' }}
           prune-cache: true
 
       - name: Set up sccache
@@ -173,7 +176,7 @@ jobs:
 
       # Editable project builds are keyed by commit and never reused by later runs.
       - name: Drop project builds from the uv cache
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && env.SCCACHE_GHA_RW_MODE == 'READ_WRITE' }}
         shell: bash
         run: cd "${UV_CACHE_DIR:?}" && rm -rf sdists-v*/editable
 
