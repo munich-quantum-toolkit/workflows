@@ -13,7 +13,8 @@ releases may include breaking changes.
 ### Added
 
 - ✨ Allow callers to define path filters for repository-specific CI jobs
-  ([#572]) ([**@denialhaag**])
+  ([#572], [#583](https://github.com/munich-quantum-toolkit/workflows/pull/583))
+  ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
   release ([#560]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
@@ -22,6 +23,10 @@ releases may include breaking changes.
 ### Changed
 
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
+  ([**@denialhaag**])
+- 🐛 Align C++ linting and change detection for CUDA, included sources and
+  alternate C++ file extensions
+  ([#583](https://github.com/munich-quantum-toolkit/workflows/pull/583))
   ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
   `extend-default-filters` ([#572]) ([**@denialhaag**])
