@@ -176,9 +176,8 @@ check-release:
 
 ### [`reusable-upstream-tests.yml`](../.github/workflows/reusable-upstream-tests.yml)
 
-Set `runs-on` and `session` to run a Nox session against an upstream dependency
-without collecting coverage. For example, use `session: qiskit` to run the
-project's Qiskit session.
+Set `runs-on` and `session` to run a Nox session against an upstream dependency.
+For example, use `session: qiskit` to run the project's Qiskit session.
 
 ### [`reusable-upstream-issue.yml`](../.github/workflows/reusable-upstream-issue.yml)
 
