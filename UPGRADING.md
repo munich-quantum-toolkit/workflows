@@ -20,6 +20,11 @@ When upgrading a caller that publishes C++ archives, set
 `SHA256SUMS` file in the release. Releases without attachments can omit both
 inputs.
 
+The publisher rejects incomplete GitHub App credentials and unexpected draft
+assets. Pass both `APP_ID` and `APP_PRIVATE_KEY` or omit both. If a previous
+attempt left files outside the current selection, review the draft and remove
+those files before retrying.
+
 ### Release validation
 
 Replace the inline `check-release` job in `cd.yml` with a call to

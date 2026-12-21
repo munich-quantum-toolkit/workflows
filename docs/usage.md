@@ -138,12 +138,21 @@ To attach release assets, pass `asset-artifact-pattern` to select artifacts
 uploaded earlier in the same workflow run. Use unique filenames across the
 selected artifacts because release assets share one directory. Set
 `generate-checksums: true` to include a `SHA256SUMS` file. The workflow uploads
-the assets to the draft before publishing.
+the assets to the draft before publishing. Use filenames that GitHub preserves
+and avoid `-`. If a draft has extra files, review and remove them before
+retrying. The workflow replaces only files with matching names.
 
 Publication uses the calling repository's `GITHUB_TOKEN` by default. To trigger
-tag or release workflows, pass a GitHub App's client ID as `APP_ID` and its
-private key as `APP_PRIVATE_KEY`. The app needs permission to write repository
-contents. Retrying the workflow preserves a published release.
+tag or release workflows, pass both the GitHub App's client ID as `APP_ID` and
+its private key as `APP_PRIVATE_KEY`. The app needs write access to contents.
+
+For maintenance releases, GitHub can also require write access to workflows if
+the target commit changes workflow files relative to the default branch. Neither
+`GITHUB_TOKEN` nor the App token requested here grants that permission. See
+[GitHub's release API](https://docs.github.com/en/rest/releases/releases#create-a-release).
+
+If a later job fails after publication, rerun only the failed jobs. Rerunning
+the publisher fails on the existing tag and leaves the release intact.
 
 ### [`reusable-python-packaging-build.yml`](../.github/workflows/reusable-python-packaging-build.yml)
 
