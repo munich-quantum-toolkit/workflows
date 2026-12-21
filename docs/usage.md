@@ -106,12 +106,22 @@ preset.
 
 ### [`reusable-dev-version-bump.yml`](../.github/workflows/reusable-dev-version-bump.yml)
 
-Call this after the final publication job with `version: ${{ inputs.version }}`
-and `contents: read`. If `main` is still at the released version, it opens a PR
-for the next patch development version (for example, `1.8.1.dev0` after
-`1.8.0`). It updates `pyproject.toml`, runs `uv lock`, and updates MQT CMake
-version declarations where present. Pass `APP_ID` and `APP_PRIVATE_KEY` for a
-GitHub App with write access to contents and pull requests.
+Opens a PR for the next patch development version (for example, `1.8.1.dev0`
+after `1.8.0`). The workflow skips the bump if the version on `main` no longer
+matches the release.
+
+Call the workflow after the final publication job. Pass
+`version: ${{ inputs.version }}` and grant `contents: read`. Provide `APP_ID`
+and `APP_PRIVATE_KEY` for a GitHub App with write access to contents and pull
+requests.
+
+The workflow updates `pyproject.toml` and refreshes `uv.lock` if tracked. For a
+versioned CMake project, the root `CMakeLists.txt` must declare the released
+version literally in `project(...)` and set `PROJECT_VERSION_PRERELEASE` to
+`""`.
+
+If the bump PR is still open, a rerun updates its branch and preserves the
+title, description and labels.
 
 ### [`reusable-docs.yml`](../.github/workflows/reusable-docs.yml)
 

@@ -56,7 +56,9 @@ jobs:
           fi
 
           next=$(uv version --short --bump patch --bump dev=0 --frozen)
-          uv lock
+          if git ls-files --error-unmatch uv.lock >/dev/null 2>&1; then
+            uv lock
+          fi
           echo "version=$next" >> "$GITHUB_OUTPUT"
 
       - name: Update the CMake project version
@@ -64,31 +66,52 @@ jobs:
         env:
           RELEASE_VERSION: ${{ inputs.version }}
           DEV_VERSION: ${{ steps.bump.outputs.version }}
+        shell: python
         run: |
-          project='/^[[:blank:]]*project[[:blank:]]*\(/I {
-            :more
-            /\)/! { N; b more }
-          '
-          version='([[:space:]]VERSION[[:space:]]+)([^[:space:])]+)'
-          suffix='^([[:blank:]]*set\(PROJECT_VERSION_PRERELEASE[[:blank:]]+)"([^"]*)"([[:blank:]]*\))'
+          import os
+          import re
+          from pathlib import Path
 
-          # Extract every declaration. Duplicate values appear on separate lines.
-          current=$(sed -En "$project
-            s/.*$version.*/\2/Ip
-          }" CMakeLists.txt)
-          prerelease=$(sed -En "s/$suffix.*/\"\2\"/p" CMakeLists.txt)
-          if [[ -z "$current" ]] && ! grep -q PROJECT_VERSION_PRERELEASE CMakeLists.txt; then
-            exit 0
-          fi
-          if [[ "$current" != "$RELEASE_VERSION" || "$prerelease" != '""' ]]; then
-            echo "Expected the released CMake project version and an empty PROJECT_VERSION_PRERELEASE." >&2
-            exit 1
-          fi
+          path = Path("CMakeLists.txt")
+          source = path.read_bytes().decode("utf-8")
+          release = os.environ["RELEASE_VERSION"]
+          next_version = os.environ["DEV_VERSION"].removesuffix(".dev0")
 
-          sed -Ei "$project
-            s/$version/\1${DEV_VERSION%.dev0}/I
-          }
-          s/$suffix/\1\".dev0\"\3/" CMakeLists.txt
+          def declarations(text):
+              # Ignore comments and quoted arguments while preserving their offsets.
+              code = re.sub(
+                  r'#?\[(=*)\[.*?\]\1\]|#[^\n]*|"(?:\\.|[^"\\])*"',
+                  lambda match: (" " if match[0].startswith("#") else "@") * len(match[0]),
+                  text,
+                  flags=re.DOTALL,
+              )
+              version = re.compile(r"\sVERSION\b(?:\s+([^\s)]+))?")
+              versions = [
+                  match
+                  for project in re.finditer(r"(?im)^[ \t]*project\s*\([^)]*\)", code)
+                  for match in version.finditer(code, *project.span())
+              ]
+              suffixes = list(re.finditer(
+                  r"(?m)^[ \t]*(?i:set)\s*\(\s*PROJECT_VERSION_PRERELEASE\b\s*([^)]*?)\s*\)", code
+              ))
+              if not versions and not suffixes:
+                  return None
+              if len(versions) != 1 or len(suffixes) != 1:
+                  raise SystemExit("Expected one project VERSION and one PROJECT_VERSION_PRERELEASE.")
+              return versions[0].span(1), suffixes[0].span(1)
+
+          spans = declarations(source)
+          if spans is None:
+              raise SystemExit(0)
+          if [source[a:b] for a, b in spans] != [release, '""']:
+              raise SystemExit("Expected the released CMake version and an empty PROJECT_VERSION_PRERELEASE.")
+
+          values = [next_version, '".dev0"']
+          for (start, end), value in sorted(zip(spans, values), reverse=True):
+              source = source[:start] + value + source[end:]
+          if [source[a:b] for a, b in declarations(source)] != values:
+              raise SystemExit("Failed to update the CMake project version.")
+          path.write_bytes(source.encode("utf-8"))
 
       - name: Create pull request token
         id: app-token

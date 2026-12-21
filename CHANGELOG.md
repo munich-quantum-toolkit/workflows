@@ -15,7 +15,7 @@ releases may include breaking changes.
 - ✨ Allow callers to define path filters for repository-specific CI jobs
   ([#572], [#583]) ([**@denialhaag**])
 - ✨ Add a reusable workflow that opens a development version bump PR after
-  release ([#560]) ([**@denialhaag**])
+  release ([#560], [#582]) ([**@denialhaag**])
 - ✨ Add a reusable workflow to validate the release branch and requested
   project version ([#559]) ([**@denialhaag**])
 
@@ -813,6 +813,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
 [#584]: https://github.com/munich-quantum-toolkit/workflows/pull/584
 [#583]: https://github.com/munich-quantum-toolkit/workflows/pull/583
+[#582]: https://github.com/munich-quantum-toolkit/workflows/pull/582
 [#581]: https://github.com/munich-quantum-toolkit/workflows/pull/581
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
