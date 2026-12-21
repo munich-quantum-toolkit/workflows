@@ -61,7 +61,7 @@ jobs:
       RELEASE_TAG: v${{ inputs.version }}
     steps:
       - name: Check inputs
-        id: existing
+        id: check
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -88,15 +88,13 @@ jobs:
               throw new Error(`Release tag ${tag} already exists.`);
             }
             const releases = await github.paginate(github.rest.repos.listReleases, context.repo);
-            const release = releases.find(release => release.tag_name === tag);
-            if (release && !release.draft) return true;
-            core.setOutput('release-id', release?.id ?? '');
+            if (releases.some(release => release.tag_name === tag)) {
+              throw new Error(`A release or draft already exists for ${tag}.`);
+            }
             core.setOutput('asset-pattern', pattern);
-            return false;
 
       - name: Generate release notes
         id: notes
-        if: steps.existing.outputs.result != 'true'
         env:
           PREVIOUS_VERSION: ${{ inputs.previous-version }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -133,7 +131,7 @@ jobs:
 
       - name: Extract new contributors
         id: contributors
-        if: steps.existing.outputs.result != 'true' && inputs.has-changelog
+        if: inputs.has-changelog
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RELEASE_NOTES: ${{ steps.notes.outputs.result }}
@@ -146,7 +144,6 @@ jobs:
 
       - name: Build release body
         id: body
-        if: steps.existing.outputs.result != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HAS_CHANGELOG: ${{ inputs.has-changelog }}
@@ -173,13 +170,13 @@ jobs:
             ].filter(Boolean).join('\n\n');
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.existing.outputs.asset-pattern != ''
+        if: steps.check.outputs.asset-pattern != ''
         with:
-          pattern: ${{ steps.existing.outputs.asset-pattern }}
+          pattern: ${{ steps.check.outputs.asset-pattern }}
           path: release-assets
 
       - name: Prepare release assets
-        if: steps.existing.outputs.asset-pattern != ''
+        if: steps.check.outputs.asset-pattern != ''
         run: |
           shopt -s nullglob dotglob
           mkdir -p release-assets dist
@@ -214,7 +211,7 @@ jobs:
 
       - name: Create release token
         id: app-token
-        if: steps.existing.outputs.result != 'true' && env.HAS_APP_ID == 'true'
+        if: env.HAS_APP_ID == 'true'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.APP_ID }}
@@ -222,10 +219,8 @@ jobs:
           permission-contents: write
 
       - name: Publish release
-        if: steps.existing.outputs.result != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          RELEASE_ID: ${{ steps.existing.outputs.release-id }}
           RELEASE_NAME: ${{ inputs.release-name }}
           RELEASE_BODY: ${{ steps.body.outputs.result }}
         with:
@@ -234,33 +229,18 @@ jobs:
           script: |
             const fs = require('node:fs');
             const files = fs.existsSync('dist') ? fs.readdirSync('dist') : [];
-            const parameters = {
+            const { data: release } = await github.rest.repos.createRelease({
               ...context.repo,
               tag_name: process.env.RELEASE_TAG,
               target_commitish: context.sha,
               name: process.env.RELEASE_NAME,
               body: process.env.RELEASE_BODY,
-              draft: true,
-            };
-            const releaseId = Number(process.env.RELEASE_ID);
-            const listAssets = release_id => github.paginate(github.rest.repos.listReleaseAssets, {
-              ...context.repo, release_id, per_page: 100,
+              draft: files.length > 0,
             });
-            const previous = releaseId ? await listAssets(releaseId) : [];
-            const unexpected = previous.filter(asset => !files.includes(asset.name));
-            if (unexpected.length) {
-              throw new Error(`Unexpected assets on the draft: ${unexpected.map(asset => asset.name).join(', ')}`);
-            }
+            if (!files.length) return;
 
-            const { data: release } = releaseId
-              ? await github.rest.repos.updateRelease({ ...parameters, release_id: releaseId })
-              : await github.rest.repos.createRelease(parameters);
             const uploaded = new Map();
             for (const name of files) {
-              const existing = previous.find(asset => asset.name === name);
-              if (existing) {
-                await github.rest.repos.deleteReleaseAsset({ ...context.repo, asset_id: existing.id });
-              }
               const { data: asset } = await github.rest.repos.uploadReleaseAsset({
                 ...context.repo,
                 release_id: release.id,
@@ -273,7 +253,9 @@ jobs:
               }
               uploaded.set(name, asset.id);
             }
-            const assets = await listAssets(release.id);
+            const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+              ...context.repo, release_id: release.id, per_page: 100,
+            });
             if (assets.length !== uploaded.size ||
                 assets.some(asset => asset.state !== 'uploaded' || uploaded.get(asset.name) !== asset.id)) {
               throw new Error('Draft assets do not match the selected release files.');

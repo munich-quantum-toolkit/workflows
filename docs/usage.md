@@ -127,32 +127,26 @@ also updates `stable`. See the [direct upload guide].
 
 ### [`reusable-github-release.yml`](../.github/workflows/reusable-github-release.yml)
 
-Publishes a GitHub release with links to the project's changelog and optional
-upgrade guide, or with GitHub's full generated release notes. New-contributor
-notes are included when available. Publishing creates the version tag at the
-caller's commit and fails if that tag already exists. Pass `previous-version`
-(for example, `3.2.0`) to set the starting point for both the release notes and
-the comparison link when releasing from a maintenance branch.
+Publishes a release titled `release-name` and tags the caller's commit as
+`v<version>`. An existing tag, draft or published release for that version
+blocks publication. If a later job fails, rerun only the failed jobs.
 
-To attach release assets, pass `asset-artifact-pattern` to select artifacts
-uploaded earlier in the same workflow run. Use unique filenames across the
-selected artifacts because release assets share one directory. Set
-`generate-checksums: true` to include a `SHA256SUMS` file. The workflow uploads
-the assets to the draft before publishing. Use filenames that GitHub preserves
-and avoid `-`. If a draft has extra files, review and remove them before
-retrying. The workflow replaces only files with matching names.
+Release notes link to `CHANGELOG.md` and optionally `UPGRADING.md`
+(`has-upgrade-guide: true`). Set `has-changelog: false` to use GitHub's
+generated notes instead.
 
-Publication uses the calling repository's `GITHUB_TOKEN` by default. To trigger
-tag or release workflows, pass both the GitHub App's client ID as `APP_ID` and
-its private key as `APP_PRIVATE_KEY`. The app needs write access to contents.
+To attach artifacts from this run, set `asset-artifact-pattern`. Use unique
+filenames that GitHub preserves and avoid `-`. Set `generate-checksums: true` to
+include `SHA256SUMS`.
 
-For maintenance releases, GitHub can also require write access to workflows if
-the target commit changes workflow files relative to the default branch. Neither
-`GITHUB_TOKEN` nor the App token requested here grants that permission. See
-[GitHub's release API](https://docs.github.com/en/rest/releases/releases#create-a-release).
+Grant `contents: write`. To trigger tag or release workflows, pass `APP_ID` and
+`APP_PRIVATE_KEY` for a GitHub App with the same permission. Otherwise, the
+publisher uses `GITHUB_TOKEN`.
 
-If a later job fails after publication, rerun only the failed jobs. Rerunning
-the publisher fails on the existing tag and leaves the release intact.
+For maintenance releases, pass `previous-version` to set the comparison base. If
+workflow files differ from the default branch,
+[GitHub may require workflow write access](https://docs.github.com/en/rest/releases/releases#create-a-release).
+Neither token has that permission.
 
 ### [`reusable-python-packaging-build.yml`](../.github/workflows/reusable-python-packaging-build.yml)
 

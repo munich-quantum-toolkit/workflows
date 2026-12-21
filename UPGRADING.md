@@ -12,7 +12,7 @@ The upstream test workflow now runs a Nox session chosen by the caller. Replace
 `reusable-qiskit-upstream-tests.yml` with `reusable-upstream-tests.yml` and add
 `session: qiskit` under `with`.
 
-### GitHub release assets
+### GitHub releases
 
 When upgrading a caller that publishes C++ archives, set
 `asset-artifact-pattern: cpp-archives-*` and `generate-checksums: true` on its
@@ -20,10 +20,9 @@ When upgrading a caller that publishes C++ archives, set
 `SHA256SUMS` file in the release. Releases without attachments can omit both
 inputs.
 
-The publisher rejects incomplete GitHub App credentials and unexpected draft
-assets. Pass both `APP_ID` and `APP_PRIVATE_KEY` or omit both. If a previous
-attempt left files outside the current selection, review the draft and remove
-those files before retrying.
+The publisher no longer reuses draft releases. If a draft exists for the
+requested tag, review and remove it before running the publisher. Pass both
+`APP_ID` and `APP_PRIVATE_KEY` or omit both.
 
 ### Release validation
 
