@@ -22,9 +22,7 @@ releases may include breaking changes.
 ### Changed
 
 - 🐍 Preserve Nox session names containing spaces and fail jobs that produce no
-  Python coverage reports or platform wheels
-  ([#584](https://github.com/munich-quantum-toolkit/workflows/pull/584))
-  ([**@denialhaag**])
+  Python coverage reports or platform wheels ([#584]) ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
@@ -798,6 +796,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#584]: https://github.com/munich-quantum-toolkit/workflows/pull/584
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
