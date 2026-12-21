@@ -10,6 +10,10 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-21
+
+_If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#310)._
+
 ### Added
 
 - ✨ Allow callers to define path filters for repository-specific CI jobs
@@ -21,33 +25,38 @@ releases may include breaking changes.
 
 ### Changed
 
-- 🐛 Pass each Nox session name as a single argument, even when it contains
-  spaces ([#584]) ([**@denialhaag**])
+- 🚀 Make `reusable-github-release.yml` fail if a draft release already exists
+  for the requested tag ([#581]) ([**@denialhaag**])
+- 🚀 Let callers choose which artifacts to attach to GitHub releases and whether
+  to generate checksums ([#571], [#581]) ([**@denialhaag**])
 - 📦 Fail artifact uploads when no files match `coverage-*.xml` in Python tests
   or `wheelhouse/*.whl` in cibuildwheel jobs ([#584]) ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
-- 🐛 Align C++ linting and change detection for CUDA, included sources and
-  alternate C++ file extensions ([#583]) ([**@denialhaag**])
 - ♻️ Replace the five `additional-*-files` change detection inputs with
   `extend-default-filters` ([#572]) ([**@denialhaag**])
-- 📦 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
+- 🔧 Include `.github/cpp-packaging.json` and `test/install.cmake` in the
   default CD filter ([#572]) ([**@denialhaag**])
-- 🔥 Replace the Qiskit-specific issue workflow with
-  `reusable-upstream-issue.yml` ([#586]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
-- 🚀 Make `reusable-github-release.yml` fail if a draft release already exists
-  for the requested tag ([#581]) ([**@denialhaag**])
-- ✨ Support configurable release assets and optional checksums ([#571], [#581])
-  ([**@denialhaag**])
+- 🔧 Use MSVC and Ninja for upstream tests on Windows ([#567])
+  ([**@burgholzer**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
   can use dependencies installed by `before-build` with the uv frontend ([#566])
   ([**@burgholzer**])
-- 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
+- 🔧 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
+
+### Removed
+
+- 🔥 Remove `reusable-qiskit-upstream-issue.yml` in favor of
+  `reusable-upstream-issue.yml` ([#586]) ([**@denialhaag**])
 
 ### Fixed
 
+- 🐛 Pass each Nox session name as a single argument, even when it contains
+  spaces ([#584]) ([**@denialhaag**])
+- 🐛 Align C++ linting and change detection for CUDA, included sources and
+  alternate C++ file extensions ([#583]) ([**@denialhaag**])
 - 🐛 Write shared compiler and uv caches on the calling repository's default
   branch, including branches other than `main` ([#585]) ([**@denialhaag**])
 
@@ -748,7 +757,8 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.0.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.0
 [3.0.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.0.0
 [2.5.10]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v2.5.10
 [2.5.9]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v2.5.9
@@ -819,6 +829,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572
 [#571]: https://github.com/munich-quantum-toolkit/workflows/pull/571
+[#567]: https://github.com/munich-quantum-toolkit/workflows/pull/567
 [#566]: https://github.com/munich-quantum-toolkit/workflows/pull/566
 [#560]: https://github.com/munich-quantum-toolkit/workflows/pull/560
 [#559]: https://github.com/munich-quantum-toolkit/workflows/pull/559

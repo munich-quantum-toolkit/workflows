@@ -6,56 +6,25 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
-### Upstream tests
-
-The upstream test workflow now runs a Nox session chosen by the caller. Replace
-`reusable-qiskit-upstream-tests.yml` with `reusable-upstream-tests.yml` and add
-`session: qiskit` under `with`. Windows jobs now set up MSVC and use Ninja.
-
-The generic issue workflow now also handles Qiskit failures. Replace
-`reusable-qiskit-upstream-issue.yml` with `reusable-upstream-issue.yml` and add
-`name: Qiskit` and `upstream-repository: Qiskit/qiskit` under `with`. Keep the
-existing `tests-result` input and `issues: write` permission.
-
-### GitHub releases
-
-When upgrading a caller that publishes C++ archives, set
-`asset-artifact-pattern: cpp-archives-*` and `generate-checksums: true` on its
-`reusable-github-release.yml` call. This keeps the archives and their
-`SHA256SUMS` file in the release. Releases without attachments can omit both
-inputs.
-
-The publisher no longer reuses draft releases. If a draft exists for the
-requested tag, review and remove it before running the publisher. Pass both
-`APP_ID` and `APP_PRIVATE_KEY` or omit both.
-
-### Release validation
-
-Replace the inline `check-release` job in `cd.yml` with a call to
-`reusable-release-validation.yml`. Pass `${{ inputs.version }}` and grant
-`contents: read`. Keep the job's existing dependents and use
-`${{ inputs.version }}` in downstream jobs that need the version.
+## [3.1.0]
 
 ### Python type checking
 
-The reusable Python linter now uses ty as its default type checker, replacing
-Mypy. Remove `enable-mypy` from calls to `reusable-python-linter.yml`. Configure
-a ty pre-commit hook in your repository or set `enable-ty: false` in the calling
-job to skip type checking.
+`reusable-python-linter.yml` now runs ty by default. Remove `enable-mypy` from
+the workflow call, even if you set it to `false`.
 
-### Post-release development version bumps
-
-To automate the next patch development version, call
-`reusable-dev-version-bump.yml` as the final job of `cd.yml`. Make it depend on
-the final publication job and pass `${{ inputs.version }}`. Grant the calling
-job `contents: read` and pass `APP_ID` and `APP_PRIVATE_KEY` for a GitHub App
-with write access to contents and pull requests.
+To run type checks, make sure your pre-commit configuration includes the `ty`
+hook from [astral-sh/ty-pre-commit]. To skip them, set `enable-ty: false`.
 
 ### Change detection
 
-Replace the old `additional-*-files` inputs to `reusable-change-detection.yml`
-with `extend-default-filters`. Move each JSON array of globs to the
-corresponding keys in the new JSON object.
+`reusable-change-detection.yml` now takes a single `extend-default-filters`
+input in place of the five `additional-*-files` inputs. If you use only the
+default filters, you can leave the workflow call unchanged.
+
+Copy each list of patterns to the keys shown below. If two inputs share a key,
+combine their patterns into a single list. The workflow rejects duplicate keys
+and blank patterns.
 
 | Previous input            | Keys in `extend-default-filters` |
 | ------------------------- | -------------------------------- |
@@ -65,11 +34,63 @@ corresponding keys in the new JSON object.
 | `additional-cd-files`     | `cd`                             |
 | `additional-docs-files`   | `docs`                           |
 
-If multiple old inputs map to the same key, combine their globs in one array.
-Duplicate keys and blank globs are rejected. See the
-[usage guide](docs/usage.md#reusable-change-detectionyml) for examples.
+For example, replace `additional-test-files: '["fixtures/**"]'` with the
+following configuration to keep running both test suites when fixtures change.
 
-Change detection now recognizes `.C`, `.H`, `.c++` and `.h++` files.
+```yaml
+with:
+  extend-default-filters: |
+    {"cpp-tests": ["fixtures/**"], "python-tests": ["fixtures/**"]}
+```
+
+See the [usage guide](docs/usage.md#reusable-change-detectionyml) for more
+examples.
+
+### Qiskit upstream checks
+
+Qiskit checks now use the same workflows as other upstream dependencies.
+
+- For tests, replace `reusable-qiskit-upstream-tests.yml` with
+  `reusable-upstream-tests.yml` and add `session: qiskit` under `with`.
+- For issue reporting, replace `reusable-qiskit-upstream-issue.yml` with
+  `reusable-upstream-issue.yml`. Add `name: Qiskit` and
+  `upstream-repository: Qiskit/qiskit` under `with`. Keep `tests-result` and the
+  `issues: write` permission.
+
+### GitHub releases
+
+`reusable-github-release.yml` no longer attaches C++ archives automatically. To
+keep publishing the archives and their `SHA256SUMS` file, add these inputs to
+the release job.
+
+```yaml
+with:
+  asset-artifact-pattern: cpp-archives-*
+  generate-checksums: true
+```
+
+If you publish releases without attachments, omit both inputs.
+
+The workflow stops if a draft already exists for the requested tag. Review and
+remove the draft before rerunning the release job.
+
+If you use a GitHub App, pass both `APP_ID` and `APP_PRIVATE_KEY`. Otherwise,
+omit both secrets.
+
+### Optional release automation
+
+Projects that use uv can adopt either workflow independently in `cd.yml`. Both
+take `version: ${{ inputs.version }}` and need `contents: read`.
+
+- Replace an inline version check with
+  [`reusable-release-validation.yml`](docs/usage.md#reusable-release-validationyml).
+  It checks that the requested version matches the project version on `main`.
+  Keep the job name `check-release` and use `${{ inputs.version }}` in
+  downstream jobs that need the version.
+- To open a PR for the next development version, run
+  [`reusable-dev-version-bump.yml`](docs/usage.md#reusable-dev-version-bumpyml)
+  after the last publishing job. Pass `APP_ID` and `APP_PRIVATE_KEY` for a
+  GitHub App with write access to contents and pull requests.
 
 ## [3.0.0]
 
@@ -988,7 +1009,8 @@ invocations under Windows.
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.0.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/munich-quantum-toolkit/workflows/compare/v2.5.10...v3.0.0
 [2.5.10]: https://github.com/munich-quantum-toolkit/workflows/compare/v2.5.9...v2.5.10
 [2.5.3]: https://github.com/munich-quantum-toolkit/workflows/compare/v2.5.2...v2.5.3
