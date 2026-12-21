@@ -140,3 +140,4 @@ jobs:
         with:
           name: ${{ github.event_name == 'pull_request' && 'dev-' || '' }}cibw-wheels-${{ matrix.runner }}
           path: wheelhouse/*.whl
+          if-no-files-found: error
