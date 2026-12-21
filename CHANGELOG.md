@@ -36,6 +36,11 @@ releases may include breaking changes.
   ([**@burgholzer**])
 - 🐍 Switch Python type checking from Mypy to ty ([#557]) ([**@denialhaag**])
 
+### Fixed
+
+- 🐛 Write shared compiler and uv caches on the calling repository's default
+  branch, including branches other than `main` ([**@denialhaag**])
+
 ## [3.0.0] - 2026-11-27
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#300)._
