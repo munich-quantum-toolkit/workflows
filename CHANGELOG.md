@@ -12,8 +12,8 @@ releases may include breaking changes.
 
 ### Fixed
 
-- 🐛 Keep the MSVC linker first on `PATH` when Nox builds native dependencies in
-  Python and upstream tests on Windows ([#588]) ([**@denialhaag**])
+- 🐛 Keep the MSVC linker first on `PATH` when Nox builds dependencies for
+  Python on Windows ([#588]) ([**@denialhaag**])
 
 ## [3.1.0] - 2026-12-21
 

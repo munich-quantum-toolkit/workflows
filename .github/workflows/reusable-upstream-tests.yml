@@ -97,7 +97,6 @@ jobs:
           SESSION: ${{ inputs.session }}
         run: uvx nox --sessions="$SESSION" --verbose
 
-      # Git Bash puts its own link.exe ahead of the MSVC linker on PATH.
       - name: Run upstream tests
         if: runner.os == 'Windows'
         shell: pwsh

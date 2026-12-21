@@ -180,7 +180,6 @@ jobs:
           done < "$RUNNER_TEMP/nox-sessions"
           uvx nox -s "${sessions[@]}" --verbose -- --cov --cov-report="xml:coverage-$RUNS_ON.xml" --cov-append
 
-      # Git Bash puts its own link.exe ahead of the MSVC linker on PATH.
       - name: 🐍 Test
         if: runner.os == 'Windows'
         shell: pwsh
