@@ -21,6 +21,10 @@ releases may include breaking changes.
 
 ### Changed
 
+- 🐛 Pass each Nox session name as a single argument, even when it contains
+  spaces ([#584]) ([**@denialhaag**])
+- 📦 Fail artifact uploads when no files match `coverage-*.xml` in Python tests
+  or `wheelhouse/*.whl` in cibuildwheel jobs ([#584]) ([**@denialhaag**])
 - ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.0` ([#580])
   ([**@denialhaag**])
 - 🐛 Align C++ linting and change detection for CUDA, included sources and
@@ -33,7 +37,9 @@ releases may include breaking changes.
   `reusable-upstream-issue.yml` ([#586]) ([**@denialhaag**])
 - ♻️ Replace the Qiskit upstream test workflow with a reusable workflow that
   runs a caller-selected Nox session ([#573]) ([**@denialhaag**])
-- ✨ Support configurable release assets and optional checksums ([#571])
+- 🚀 Make `reusable-github-release.yml` fail if a draft release already exists
+  for the requested tag ([#581]) ([**@denialhaag**])
+- ✨ Support configurable release assets and optional checksums ([#571], [#581])
   ([**@denialhaag**])
 - ⬆️ Update [pypa/cibuildwheel] to `v4.4.0` so macOS and Windows wheel builds
   can use dependencies installed by `before-build` with the uv frontend ([#566])
@@ -805,8 +811,10 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 [#586]: https://github.com/munich-quantum-toolkit/workflows/pull/586
 [#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
+[#584]: https://github.com/munich-quantum-toolkit/workflows/pull/584
 [#583]: https://github.com/munich-quantum-toolkit/workflows/pull/583
 [#582]: https://github.com/munich-quantum-toolkit/workflows/pull/582
+[#581]: https://github.com/munich-quantum-toolkit/workflows/pull/581
 [#580]: https://github.com/munich-quantum-toolkit/workflows/pull/580
 [#573]: https://github.com/munich-quantum-toolkit/workflows/pull/573
 [#572]: https://github.com/munich-quantum-toolkit/workflows/pull/572

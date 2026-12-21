@@ -17,13 +17,17 @@ The generic issue workflow now also handles Qiskit failures. Replace
 `name: Qiskit` and `upstream-repository: Qiskit/qiskit` under `with`. Keep the
 existing `tests-result` input and `issues: write` permission.
 
-### GitHub release assets
+### GitHub releases
 
 When upgrading a caller that publishes C++ archives, set
 `asset-artifact-pattern: cpp-archives-*` and `generate-checksums: true` on its
 `reusable-github-release.yml` call. This keeps the archives and their
 `SHA256SUMS` file in the release. Releases without attachments can omit both
 inputs.
+
+The publisher no longer reuses draft releases. If a draft exists for the
+requested tag, review and remove it before running the publisher. Pass both
+`APP_ID` and `APP_PRIVATE_KEY` or omit both.
 
 ### Release validation
 
