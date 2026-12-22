@@ -145,13 +145,13 @@ Release notes link to `CHANGELOG.md` and optionally `UPGRADING.md`
 (`has-upgrade-guide: true`). Set `has-changelog: false` to use GitHub's
 generated notes instead.
 
-The release notes and comparison start at GitHub's latest release by default.
-For example, if `1.9.0` is already out and you are releasing `1.8.2`, set
-`previous-version: 1.8.1` to compare against `v1.8.1`.
+By default, the release notes and comparison cover changes since GitHub's latest
+release. To override this default when releasing `1.8.2` after `1.9.0`, set
+`previous-version: 1.8.1`.
 
-To attach artifacts from this run, set `asset-artifact-pattern`. Use unique
-filenames that GitHub preserves and avoid `-`. Set `generate-checksums: true` to
-include `SHA256SUMS`.
+To attach files to the release, set `asset-artifact-pattern` to match the names
+of artifacts uploaded by earlier jobs. Set `generate-checksums: true` to include
+a `SHA256SUMS` file.
 
 Grant `contents: write`. To trigger tag or release workflows, pass `APP_ID` and
 `APP_PRIVATE_KEY` for a GitHub App with the same permission. Otherwise, the
