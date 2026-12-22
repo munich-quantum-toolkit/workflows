@@ -157,9 +157,6 @@ Grant `contents: write`. To trigger tag or release workflows, pass `APP_ID` and
 `APP_PRIVATE_KEY` for a GitHub App with the same permission. Otherwise, the
 publisher uses `GITHUB_TOKEN`.
 
-This workflow cannot tag commits that add or modify files in
-`.github/workflows/` relative to the default branch.
-
 ### [`reusable-python-packaging-build.yml`](../.github/workflows/reusable-python-packaging-build.yml)
 
 Builds a source distribution with uv, then builds a pure Python wheel from that
