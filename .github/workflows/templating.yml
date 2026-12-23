@@ -20,8 +20,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   render-template:
@@ -29,10 +28,10 @@ jobs:
     runs-on: ubuntu-slim
     environment: mqt-app
     permissions:
-      contents: write # Needed to push changes to the repository
-      pull-requests: write # Needed to create a PR
+      contents: read
     steps:
       - id: create-token
+        if: github.ref == 'refs/heads/main'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.APP_ID }}
@@ -41,7 +40,7 @@ jobs:
           permission-pull-requests: write
       - uses: munich-quantum-toolkit/templates@13449c1b349bd940ae04b28c84c5774e2b385446 # v1.8.1
         with:
-          token: ${{ steps.create-token.outputs.token }}
+          token: ${{ steps.create-token.outputs.token || github.token }}
           name: Reusable Workflows
           organization: ${{ github.repository_owner }}
           project-type: other
