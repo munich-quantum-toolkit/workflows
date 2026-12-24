@@ -10,6 +10,13 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-24
+
+### Changed
+
+- ⬆️ Update [cpp-linter/cpp-linter-action] to `v3.0.2` to prevent C++ lint jobs
+  from failing when an idle GitHub connection times out ([#590])
+
 ## [3.1.1] - 2026-12-21
 
 ### Fixed
@@ -764,7 +771,8 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.1...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/workflows/compare/v3.1.2...HEAD
+[3.1.2]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.2
 [3.1.1]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.1
 [3.1.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.1.0
 [3.0.0]: https://github.com/munich-quantum-toolkit/workflows/releases/tag/v3.0.0
@@ -827,6 +835,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#590]: https://github.com/munich-quantum-toolkit/workflows/pull/590
 [#588]: https://github.com/munich-quantum-toolkit/workflows/pull/588
 [#586]: https://github.com/munich-quantum-toolkit/workflows/pull/586
 [#585]: https://github.com/munich-quantum-toolkit/workflows/pull/585
