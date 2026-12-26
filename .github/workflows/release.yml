@@ -28,7 +28,7 @@ jobs:
     needs: approve-release
     permissions:
       contents: write # Needed to create the GitHub release and tag
-    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-github-release.yml@e83939ee416074b48eccb2022767de812c701465 # v3.1.1
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-github-release.yml@13350d1839a72acdcc87c1b12a9239faf5899b5d # v3.1.2
     secrets:
       APP_ID: ${{ secrets.APP_ID }}
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
