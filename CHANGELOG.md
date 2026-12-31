@@ -12,8 +12,13 @@ releases may include breaking changes.
 
 ### Changed
 
-- 👷 Use the MQT App to report upstream failures and remove the `tests-result`
-  input from `reusable-upstream-issue.yml` ([#595]) ([**@denialhaag**])
+- 👷 Switch upstream failure reporting from `GITHUB_TOKEN` to the MQT App
+  ([#595]) ([**@denialhaag**])
+
+### Removed
+
+- 🔥 Remove the `tests-result` input from `reusable-upstream-issue.yml` ([#595])
+  ([**@denialhaag**])
 
 ## [3.1.2] - 2026-12-24
 
