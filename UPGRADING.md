@@ -6,6 +6,30 @@ of changes, including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+### Upstream failure reports
+
+`reusable-upstream-issue.yml` now opens an issue or adds a comment whenever it
+runs on `main`. Remove `tests-result` from `with`. List the upstream checks
+under `needs` and set `if: failure()` on the calling job so it reports only
+failures.
+
+Replace the reporting job's `issues: write` permission with the credentials of a
+GitHub App that has write access to issues in the calling repository. For
+example, this job reports failures in either of the two Qiskit checks.
+
+```yaml
+report-qiskit-failure:
+  needs: [qiskit-c-api-check, qiskit-upstream-tests]
+  if: failure()
+  uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-upstream-issue.yml@<workflows-sha>
+  with:
+    name: Qiskit
+    upstream-repository: Qiskit/qiskit
+  secrets:
+    APP_ID: ${{ secrets.APP_ID }}
+    APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+```
+
 ## [3.1.0]
 
 ### Python type checking

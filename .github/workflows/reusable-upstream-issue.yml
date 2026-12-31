@@ -10,10 +10,6 @@ name: Upstream issue
 on:
   workflow_call:
     inputs:
-      tests-result:
-        description: "The combined result of the upstream checks"
-        required: true
-        type: string
       name:
         description: "The upstream project name"
         required: true
@@ -34,7 +30,7 @@ permissions: {}
 
 jobs:
   create-issue:
-    if: ${{ inputs.tests-result == 'failure' && github.ref == 'refs/heads/main' }}
+    if: github.ref == 'refs/heads/main'
     name: Create issue on failure
     concurrency:
       group: upstream-issue-${{ inputs.name }}
