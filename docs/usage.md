@@ -193,10 +193,14 @@ For example, use `session: qiskit` to run the project's Qiskit session.
 
 ### [`reusable-upstream-issue.yml`](../.github/workflows/reusable-upstream-issue.yml)
 
-Pass the upstream job's result as `tests-result`, the project's display name as
-`name` and its GitHub repository as `upstream-repository`. Grant `issues: write`
-and use `if: failure()` so the job can run after a failed dependency. On `main`,
-the workflow opens an issue or comments on the existing one when `tests-result`
-is `failure`.
+On `main`, the workflow opens an issue or adds a comment to an existing one. In
+the calling job, list the upstream checks under `needs` and set `if: failure()`
+so the workflow runs only when a check fails.
+
+Pass the upstream project's display name as `name` and its GitHub repository as
+`upstream-repository` (for example, `Qiskit/qiskit`).
+
+Provide `APP_ID` and `APP_PRIVATE_KEY` as secrets for a GitHub App with write
+access to issues in the calling repository.
 
 [direct upload guide]: https://docs.readthedocs.com/platform/stable/guides/build/direct-upload.html

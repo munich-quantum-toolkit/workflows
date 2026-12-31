@@ -10,6 +10,16 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- 👷 Switch upstream failure reporting from `GITHUB_TOKEN` to the MQT App
+  ([#595]) ([**@denialhaag**])
+
+### Removed
+
+- 🔥 Remove the `tests-result` input from `reusable-upstream-issue.yml` ([#595])
+  ([**@denialhaag**])
+
 ## [3.1.2] - 2026-12-24
 
 ### Changed
@@ -835,6 +845,7 @@ _📚 Refer to the [GitHub Release Notes] for previous changelogs._
 
 <!-- PR links (sorted by PR number in descending order) -->
 
+[#595]: https://github.com/munich-quantum-toolkit/workflows/pull/595
 [#590]: https://github.com/munich-quantum-toolkit/workflows/pull/590
 [#588]: https://github.com/munich-quantum-toolkit/workflows/pull/588
 [#586]: https://github.com/munich-quantum-toolkit/workflows/pull/586
