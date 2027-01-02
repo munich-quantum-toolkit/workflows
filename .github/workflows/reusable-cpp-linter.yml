@@ -125,7 +125,7 @@ jobs:
 
       - name: Set up mold as linker
         if: ${{ inputs.build-project }}
-        uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
+        uses: rui314/setup-mold@994fdadcbca47d3bda98b229de2e82f050bd4bdf # v1
 
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -186,7 +186,7 @@ jobs:
 
       # runs the cpp-linter action using the generated compilation database and the specified clang version
       - name: Run cpp-linter
-        uses: cpp-linter/cpp-linter-action@943f6047e22ce99ef0980a048f0f43cfc4236f7a # v3.0.2
+        uses: cpp-linter/cpp-linter-action@46d05ea6b68daa020681bdfb943f96968bc447c1 # v3.1.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:

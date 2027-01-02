@@ -69,7 +69,7 @@ jobs:
         uses: $/.github/actions/install-apt-packages
         with:
           packages: ${{ inputs.apt-packages }}
-      - uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
+      - uses: rui314/setup-mold@994fdadcbca47d3bda98b229de2e82f050bd4bdf # v1
       # Only trusted builds on the default branch write shared compiler entries.
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       - name: Tag the shallow checkout for PR versioning
